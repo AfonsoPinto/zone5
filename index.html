@@ -230,6 +230,7 @@ details.wud>summary{cursor:pointer;list-style:none;color:var(--muted);font-weigh
 .newb{display:flex;align-items:center;gap:10px;justify-content:center;padding:10px;border-radius:14px;background:color-mix(in srgb,var(--warn) 14%,var(--soft));font-weight:700}
 button.gchip{min-height:0;color:var(--ink)}
 .lvchip{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;background:linear-gradient(135deg,#ffb547,#ff5a3c);color:#1a0d05;vertical-align:1px}
+.aiopt{border-color:color-mix(in srgb,var(--zR) 50%,var(--line))!important;background:linear-gradient(160deg,color-mix(in srgb,var(--zR) 14%,var(--surface2)),var(--surface2))!important;margin-bottom:8px}
 .hitem{display:flex;flex-direction:column;gap:8px}
 @media (min-width:381px){.stats>.stat:last-child:nth-child(3n+2){grid-column:span 2}.stats>.stat:last-child:nth-child(3n+1):not(:first-child){grid-column:span 3}}
 .stat .l{line-height:1.25}
@@ -1002,6 +1003,7 @@ function parseCoach(t){const [txt,js]=String(t).split(/###\s*JSON\s*###/i);let p
 function validProp(p){if(!p||typeof p!=='object')return null;const why=String(p.why||'').slice(0,200),wAt=d=>allW().find(w=>w.date===d&&!logFor(w)&&!w.race&&!st.skipped?.includes(w.id));const inR=d=>typeof d==='string'&&d>=TODAY&&d<=addDays(TODAY,28);
   switch(p.action){
     case'lighten':case'easy':case'rest':{if(!inR(p.date))return null;const w=wAt(p.date);if(!w||(p.action==='easy'&&(w.type==='E'||w.type==='F')))return null;const lab={lighten:L('Versão mais leve','Lighter version'),easy:L('Trocar por treino fácil','Swap for an easy run'),rest:L('Descansar','Rest')}[p.action];return{action:p.action,date:p.date,why,label:`${lab}: ${DOW[dow(p.date)]} ${fmtDate(p.date)} · ${tr(w.title)}`};}
+    case'move':{if(!inR(p.date)&&!(typeof p.date==='string'&&p.date>=addDays(TODAY,-3)&&p.date<TODAY))return null;if(!inR(p.to))return null;const w=allW().find(x=>x.date===p.date&&!logFor(x)&&!x.race&&(!p.title||tr(x.title)===p.title||x.title===p.title))||allW().find(x=>x.date===p.date&&!logFor(x)&&!x.race);if(!w||!weekOf(p.to)||allW().some(x=>x.date===p.to&&x.race))return null;return{action:'move',date:p.date,to:p.to,wid:w.id,why,label:`${L('Mudar','Move')} ${tr(w.title)}: ${DOW[dow(p.date)]} ${fmtDate(p.date)} → ${DOW[dow(p.to)]} ${fmtDate(p.to)}`};}
     case'volume_week':{const wk=st.plan.weeks.find(w=>w.start===p.week_start||(p.week_start&&weekOf(p.week_start)===w));const pct=clamp(Math.round(+p.pct||0),-30,10);if(!wk||wk.start<mondayOf(TODAY)||!pct)return null;return{action:'volume_week',week_start:wk.start,pct,why,label:`${pct<0?L('Aliviar','Ease'):L('Reforçar','Build')} ${L('a semana de','the week of')} ${fmtDate(wk.start)} (${pct>0?'+':''}${pct}% ${L('volume','volume')})`};}
     case'paces':{if(!allW().some(w=>w.type!=='F'&&w.date>=TODAY))return null;const d=clamp(Math.round((+p.delta||0)*10)/10,-1.5,1.5);if(!d)return null;const nv=st.vdot+d;return{action:'paces',delta:d,why,label:`${d>0?L('Ritmos mais rápidos','Faster paces'):L('Ritmos mais calmos','Easier paces')}: ${L('fácil','easy')} ${fmtPace(paces(st.vdot,st.profile.goal||'10k',popt()).E[0])} → ${fmtPace(paces(nv,st.profile.goal||'10k',popt()).E[0])}/km`};}
     case'race_prio':{const r=(st.extraRaces||[]).find(x=>x.id===p.race_id);if(!r||!['A','B','C'].includes(p.prio)||r.prio===p.prio)return null;return{action:'race_prio',race_id:r.id,prio:p.prio,why,label:`${esc(r.name)}: ${L('prioridade','priority')} ${r.prio||'B'} → ${p.prio}`};}
@@ -1016,6 +1018,7 @@ function applyProps(props){st.aiUndo={plan:JSON.stringify(st.plan),vdot:st.vdot,
     if(p.action==='lighten'&&w&&lightenW(w))n++;
     else if(p.action==='easy'&&w){softenW(w,'ai');n++;}
     else if(p.action==='rest'&&w){st.skipped=st.skipped||[];st.skipped.push(w.id);n++;}
+    else if(p.action==='move'){const mw=allW().find(x=>x.id===p.wid);if(mw&&!logFor(mw)&&weekOf(p.to)){const nt=placeOn(mw,p.to);if(nt.length)p.label+=' ('+nt.join('; ')+')';n++;}}
     else if(p.action==='volume_week'){const wk=st.plan.weeks.find(x=>x.start===p.week_start);if(wk){scaleWeek(wk,1+p.pct/100);n++;}}
     else if(p.action==='paces'){const o=st.vdot;st.vdot=Math.round((st.vdot+p.delta)*10)/10;st.vdotHist.push({d:TODAY,v:st.vdot,why:'treinador IA'});n++;}
     else if(p.action==='race_prio'){const r=(st.extraRaces||[]).find(x=>x.id===p.race_id);if(r){unapplyRace(r.id);r.prio=p.prio;applyExtraRaces();n++;}}}
@@ -1031,6 +1034,15 @@ async function askPlanAI(){const btn=document.querySelector('[data-act=ai-plan]'
   try{const t=await aiCall('plan',{athlete:athleteCtx(),goals:goalsCtx(),recent:recentCtx(20),lifts:liftsCtx(),upcoming:upcomingCtx(21),weeks:weeksCtx(),checkins:(st.checkins||[]).slice(-7)},live);
     const r=parseCoach(t);st.aiPlan={t:r.text,props:r.props,d:TODAY,applied:false};persist();openCoach();render();}
   catch(e){$('#aiCoach').innerHTML=`<span style="color:var(--bad)">${aiErrMsg(e)}</span>`;if(btn){btn.disabled=false;btn.textContent=L('Tentar outra vez','Try again');}}}
+function propsHtml(a,applyAct,undoAct){return a.props?.length?`<div class="small" style="margin-top:4px"><b>${L('Propostas','Suggestions')}</b></div><div class="props">${a.props.map((p,i)=>`<label class="prop"><input type="checkbox" data-pi="${i}" ${a.applied?'disabled checked':'checked'}><span><b>${p.label}</b>${p.why?`<span class="small muted">${esc(p.why)}</span>`:''}</span></label>`).join('')}</div>
+  ${a.applied?`<div class="small" style="color:var(--good)">✓ ${L('Aplicado ao plano','Applied to your plan')}${st.aiUndo?` · <button class="link small" data-act="${undoAct}">${L('Desfazer','Undo')}</button>`:''}</div>`:`<div class="btns"><button class="primary" data-act="${applyAct}">${L('Aplicar ao plano','Apply to plan')}</button><button class="ghost" data-act="close">${L('Agora não','Not now')}</button></div>`}`:'';}
+async function askRescheduleAI(id){const w=allW().find(x=>x.id===id);if(!w)return;
+  openSheet(`<div class="row between"><h2>✨ ${L('Treinador IA','AI coach')}</h2><button class="link" data-act="close">${L('Fechar','Close')}</button></div><div class="small muted">${DOW[dow(w.date)]} ${fmtDate(w.date)} · ${esc(tr(w.title))}</div><div id="reBox"><div id="aiRe" class="small"></div></div>`);
+  const live=aiLive('#aiRe');
+  try{const t=await aiCall('reschedule',{athlete:athleteCtx(),goals:goalsCtx(),missed:{date:w.date,title:w.title,kind:w.gym?'gym':w.hx?'hyrox':w.type==='F'?'strength':'run',type:w.type,km:w.km||undefined,min:w.min||undefined},appOption:{tomorrow:w.date<TODAY?TODAY:addDays(w.date,1)},recent:recentCtx(10),upcoming:upcomingCtx(14),checkins:(st.checkins||[]).slice(-5)},live);
+    const r=parseCoach(t);st.aiRe={t:r.text,props:r.props,d:TODAY,wid:id,applied:false};persist();
+    $('#reBox').innerHTML=`<div class="small">${aiFmt(r.text)}</div>${propsHtml(st.aiRe,'re-apply','ai-undo')}${r.props.length?'':`<div class="tiny muted">${L('Sem alterações propostas.','No changes suggested.')}</div>`}`;}
+  catch(e){const b=$('#aiRe');if(b)b.innerHTML=`<span style="color:var(--bad)">${aiErrMsg(e)}</span>`;}}
 function coachHomeHtml(){if(!aiOn()&&!st.aiPlan)return'';const a=st.aiPlan,first=a?a.t.split('\n').map(x=>x.replace(/^\s*[-•*]\s*/,'').replace(/\*\*/g,'')).find(x=>x.trim())||'':'';
   return `<section class="card aicard coachh"><div class="row between" style="flex-wrap:nowrap"><div style="min-width:0"><b>✨ ${L('Treinador IA','AI coach')}</b><div class="small muted cl2">${a?esc(first):L('Analisa os teus últimos treinos e ajusta o plano aos teus objetivos.','Reviews your recent training and tunes the plan to your goals.')}</div></div><button class="mini" style="flex:none" data-act="ai-open">${a?(a.props?.length&&!a.applied?L(`${a.props.length} propostas`,`${a.props.length} suggestions`):L('Ver','Open')):L('Analisar','Analyse')}</button></div></section>`;}
 async function askReviewAI(){const box=$('#aiRev'),btn=document.querySelector('[data-act=ai-review]');if(btn){btn.disabled=true;btn.textContent=L('A analisar…','Analysing…');}const live=aiLive('#aiRev');
@@ -1886,7 +1898,7 @@ function evaluate(log,w,vdot,goal,opt){
 
 <script>
 /* ===================== Configuração (preenchida no deploy) ===================== */
-const APP_VER='202611282111';
+const APP_VER='202611282116';
 const CONFIG={
   SUPABASE_URL:'https://trnsidilnktcoeppnwhe.supabase.co',
   SUPABASE_ANON_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRybnNpZGlsbmt0Y29lcHBud2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzMzUxMDAsImV4cCI6MjEwOTkxMTEwMH0.cC964oQarxpfL_M-tW-F92UYV4dbbY9m9YMZTnn0GQk',
@@ -3361,6 +3373,7 @@ function openCant(id){
   const short=w.type!=='F'&&w.km>3;
   openSheet(`<div class="row between"><h2>Não posso fazer</h2><button class="link" data-act="close">Fechar</button></div>
   <div class="small muted">${DOW[dow(w.date)]} ${fmtDate(w.date)} · ${esc(w.title)}. Escolhe o que se passa e eu ajusto o plano.</div>
+  ${aiOn()?`<button class="opt aiopt" data-act="cant-ai" data-id="${id}"><span class="ic">✨</span><span><b>${L('Pedir opinião ao Treinador IA','Ask the AI coach')}</b><span class="small muted">${L('Vê o teu plano, provas e cansaço e diz qual a melhor solução.','Looks at your plan, races and fatigue and suggests the best fix.')}</span></span></button>`:''}
   <div class="opts">
     ${(()=>{const d=w.date<TODAY?TODAY:addDays(w.date,1),race=allW().some(x=>x.date===d&&x.race&&x.id!==w.id),busy=allW().filter(x=>x.date===d&&x.id!==w.id&&!logFor(x)&&!st.skipped?.includes(x.id)&&(x.type==='F')===(w.type==='F'));
       if(!weekOf(d)||race||w.race)return'';const lab=d===TODAY?L('Fazer hoje','Do it today'):d===addDays(TODAY,1)?L('Fazer amanhã','Do it tomorrow'):`${L('Fazer','Do it')} ${DOW[dow(d)]} ${fmtDate(d)}`;
@@ -3424,18 +3437,24 @@ function openMove(id){
 function cantNext(id){const w=allW().find(x=>x.id===id);if(!w)return;const d=w.date<TODAY?TODAY:addDays(w.date,1),from=weekOf(w.date),to=weekOf(d);
   if(!to||w.race||allW().some(x=>x.date===d&&x.race&&x.id!==w.id))return toast(L('Esse dia não dá (prova ou fim do plano). Escolhe outro dia.','That day doesn’t work (race or end of plan). Pick another day.'));
   const isHard=x=>x.type==='Q'||x.type==='L'||x.hx||x.gym;
+  const old=w.date;
+  const notes=placeOn(w,d);
+  for(const wk of new Set([from,to]))wk.workouts.sort((a,b)=>a.date<b.date?-1:1);
+  const hardNext=isHard(w)&&allW().some(y=>y!==w&&isHard(y)&&!logFor(y)&&Math.abs(daysBetween(d,y.date))===1);
+  addNote(`${tr(w.title)}: ${L('passado de','moved from')} ${fmtDate(old)} ${L('para','to')} ${fmtDate(d)}.${notes.length?' '+notes.join('. ')+'.':''}`,'info');
+  persist();closeSheet();render();toast((d===TODAY?L('Passado para hoje','Moved to today'):L('Passado para amanhã','Moved to tomorrow'))+(notes.length?' · '+notes[0]:'')+(hardNext?' · '+L('atenção: dois treinos duros seguidos','note: two hard days in a row'):''));}
+// põe o treino w no dia d; o treino da mesma modalidade que lá estava passa para o próximo dia livre (ou é saltado)
+function placeOn(w,d){const isHard=x=>x.type==='Q'||x.type==='L'||x.hx||x.gym,from=weekOf(w.date),to=weekOf(d);
   const others=allW().filter(x=>x.date===d&&x.id!==w.id&&!logFor(x)&&!st.skipped?.includes(x.id)&&(x.type==='F')===(w.type==='F'));
-  const old=w.date;if(from!==to){from.workouts=from.workouts.filter(x=>x!==w);to.workouts.push(w);}w.date=d;w.movedFrom=w.movedFrom||old;
+  if(from&&to&&from!==to){from.workouts=from.workouts.filter(x=>x!==w);to.workouts.push(w);}w.movedFrom=w.movedFrom||w.date;w.date=d;st.skipped=(st.skipped||[]).filter(x=>x!==w.id);
   const notes=[];
   for(const o of others){const wk=weekOf(o.date),cand=Array.from({length:7},(_,i)=>addDays(wk.start,i)).filter(x=>x>d&&x>TODAY&&!wk.workouts.some(y=>y!==o&&y.date===x&&!st.skipped?.includes(y.id)&&(y.type==='F')===(o.type==='F')));
     const free=cand.find(x=>!(isHard(o)&&wk.workouts.some(y=>y!==o&&isHard(y)&&Math.abs(daysBetween(x,y.date))===1)))||cand[0];
     if(free){o.date=free;notes.push(L(`${tr(o.title)} passou para ${DOW[dow(free)]}`,`${tr(o.title)} moved to ${DOW[dow(free)]}`));}
     else if(!isHard(o)){st.skipped=st.skipped||[];st.skipped.push(o.id);notes.push(L(`${tr(o.title)} saltado (não havia dia livre)`,`${tr(o.title)} skipped (no free day)`));}
     else{st.skipped=st.skipped||[];st.skipped.push(o.id);notes.push(L(`${tr(o.title)} saltado para não juntar dois treinos duros`,`${tr(o.title)} skipped to avoid two hard sessions`));}}
-  for(const wk of new Set([from,to]))wk.workouts.sort((a,b)=>a.date<b.date?-1:1);
-  const hardNext=isHard(w)&&allW().some(y=>y!==w&&isHard(y)&&!logFor(y)&&Math.abs(daysBetween(d,y.date))===1);
-  addNote(`${tr(w.title)}: ${L('passado de','moved from')} ${fmtDate(old)} ${L('para','to')} ${fmtDate(d)}.${notes.length?' '+notes.join('. ')+'.':''}`,'info');
-  persist();closeSheet();render();toast((d===TODAY?L('Passado para hoje','Moved to today'):L('Passado para amanhã','Moved to tomorrow'))+(notes.length?' · '+notes[0]:'')+(hardNext?' · '+L('atenção: dois treinos duros seguidos','note: two hard days in a row'):''));}
+  for(const wk of new Set([from,to].filter(Boolean)))wk.workouts.sort((a,b)=>a.date<b.date?-1:1);
+  return notes;}
 function moveTo(id,d){
   const w=allW().find(x=>x.id===id),wk=weekOf(w.date);
   const o=wk.workouts.find(x=>x.date===d&&x.id!==w.id);
@@ -3683,6 +3702,8 @@ document.addEventListener('click',e=>{
   else if(a==='fdone'){const w=allW().find(x=>x.id===id);const lg={date:w.date<=TODAY?w.date:TODAY,wid:w.id,wtype:'F',dist:0,time:0,rpe:5};st.logs.push(lg);alignLogDay(lg,w);persist();render();if(w.gym||w.hx)celebrate(lg,w);else{closeSheet();toast('Força feita. Boa!');}}
   else if(a==='move')openMove(id);
   else if(a==='cant-next')cantNext(id);
+  else if(a==='cant-ai')askRescheduleAI(id);
+  else if(a==='re-apply'){const a2=st.aiRe;if(!a2)return;const sel=[...document.querySelectorAll('#reBox .prop input[data-pi]')].filter(x=>x.checked).map(x=>a2.props[+x.dataset.pi]);if(!sel.length)return toast(L('Escolhe pelo menos uma proposta.','Pick at least one suggestion.'));const n=applyProps(sel);a2.applied=true;a2.props=sel;persist();closeSheet();render();toast(n?L('Plano ajustado','Plan adjusted'):L('Nada a alterar','Nothing to change'));}
   else if(a==='cant')openCant(id);
   else if(a==='cant-short')cantShort(id);
   else if(a==='cant-skip')cantSkip(id,b.dataset.v);

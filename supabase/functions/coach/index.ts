@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
   const ctxStr = JSON.stringify(ctx).slice(0, 12000);
   const en = (ctx as { lang?: string }).lang === "en";
 
-  const kind = ["review", "workout", "plan"].includes(body.kind ?? "") ? body.kind as string : "race";
+  const kind = ["review", "workout", "plan", "reschedule"].includes(body.kind ?? "") ? body.kind as string : "race";
   const base = en
     ? `You are an experienced coach for running, HYROX and strength training inside the Zone5 app. The app's own training engine builds and adapts the plan; you do NOT rewrite it, you advise. Use only the JSON context (athlete, recent workouts, lifts, upcoming weeks, races). Be specific with numbers (paces, times, kg, reps) when the data supports it, honest when something looks off, and never give medical advice. Write in British English, friendly and direct, max 170 words (unless the task says otherwise), short bullet points starting with "- ", no headings.`
     : `És um treinador experiente de corrida, HYROX e treino de força dentro da app Zone5. O motor da app monta e adapta o plano; tu NÃO o reescreves, aconselhas. Usa só o contexto em JSON (atleta, treinos recentes, exercícios de ginásio, próximas semanas, provas). Sê concreto com números (ritmos, tempos, kg, repetições) quando os dados o permitirem, honesto quando algo não bate certo, e nunca dês conselhos médicos. Escreve em português de Portugal (tu, nunca você), simpático e direto, no máximo 170 palavras (salvo indicação na tarefa), tópicos curtos começados por "- ", sem títulos.`;
@@ -58,6 +58,7 @@ Then write a line with exactly ###JSON### followed by ONE JSON object {"proposal
 {"action":"volume_week","week_start":"YYYY-MM-DD","pct":-30..10,"why":"..."} scale a week's volume;
 {"action":"paces","delta":-1.5..1.5,"why":"..."} adjust the fitness index (VDOT) used for all paces;
 {"action":"race_prio","race_id":"...","prio":"A|B|C","why":"..."} change a race's priority.
+{"action":"move","date":"YYYY-MM-DD","to":"YYYY-MM-DD","why":"..."} move a workout to another day.
 Use only dates/ids from "upcoming" and "goals.races". Keep "why" under 15 words. No text after the JSON.`
       : `Tarefa: analisa as últimas ~3 semanas face a TODOS os objetivos do atleta (objetivo principal, cada prova futura com a prioridade A/B/C, e modalidades extra como ginásio/HYROX/corrida). Primeiro escreve no máximo 120 palavras de feedback em tópicos "- ": o que está a correr bem, o que te preocupa (cansaço, treinos falhados, ritmos rápidos/lentos demais, exercícios estagnados, provas demasiado juntas) e o foco agora.
 Depois escreve uma linha exatamente com ###JSON### seguida de UM objeto JSON {"proposals":[...]} com 0 a 4 alterações aos PRÓXIMOS treinos, só se os dados o justificarem (lista vazia é válida). Só estas ações:
@@ -67,7 +68,23 @@ Depois escreve uma linha exatamente com ###JSON### seguida de UM objeto JSON {"p
 {"action":"volume_week","week_start":"AAAA-MM-DD","pct":-30..10,"why":"..."} ajustar o volume de uma semana;
 {"action":"paces","delta":-1.5..1.5,"why":"..."} ajustar o índice de forma (VDOT) usado em todos os ritmos;
 {"action":"race_prio","race_id":"...","prio":"A|B|C","why":"..."} mudar a prioridade de uma prova.
+{"action":"move","date":"AAAA-MM-DD","to":"AAAA-MM-DD","why":"..."} mudar um treino de dia.
 Usa só datas/ids que estejam em "upcoming" e "goals.races". "why" com menos de 15 palavras, em português. Nada depois do JSON.`,
+    reschedule: en
+      ? `Task: the athlete can't do the workout in "missed" on its day. Decide the best fix given the whole plan ("upcoming"), all goals and races (priorities A/B/C), recent load/effort and check-ins: move it (the app's default is "appOption.tomorrow"), swap it with another day, shorten it, turn it easy, or just skip it. Avoid two hard sessions back to back and protect race weeks. First write max 70 words: your recommendation and why, as "- " bullets.
+Then a line with exactly ###JSON### and ONE JSON object {"proposals":[...]} with 1 to 3 changes using only these actions:
+{"action":"move","date":"YYYY-MM-DD","to":"YYYY-MM-DD","why":"..."};
+{"action":"rest","date":"YYYY-MM-DD","why":"..."};
+{"action":"easy","date":"YYYY-MM-DD","why":"..."};
+{"action":"lighten","date":"YYYY-MM-DD","why":"..."}.
+Dates must come from "missed" or "upcoming" (move "to" can be any day in the next 2 weeks). "why" under 12 words. Nothing after the JSON.`
+      : `Tarefa: o atleta não consegue fazer o treino em "missed" no dia previsto. Decide a melhor solução olhando para o plano todo ("upcoming"), todos os objetivos e provas (prioridades A/B/C), a carga e o esforço recentes e os check-ins: mudar de dia (a opção da app é "appOption.tomorrow"), trocar com outro dia, encurtar, passar a fácil ou simplesmente saltar. Evita dois treinos duros seguidos e protege as semanas de prova. Primeiro escreve no máximo 70 palavras: a tua recomendação e porquê, em tópicos "- ".
+Depois uma linha exatamente com ###JSON### e UM objeto JSON {"proposals":[...]} com 1 a 3 alterações, só com estas ações:
+{"action":"move","date":"AAAA-MM-DD","to":"AAAA-MM-DD","why":"..."};
+{"action":"rest","date":"AAAA-MM-DD","why":"..."};
+{"action":"easy","date":"AAAA-MM-DD","why":"..."};
+{"action":"lighten","date":"AAAA-MM-DD","why":"..."}.
+As datas têm de vir de "missed" ou "upcoming" ("to" pode ser qualquer dia das próximas 2 semanas). "why" com menos de 12 palavras, em português. Nada depois do JSON.`,
     workout: en
       ? `Task: comment on THIS workout compared with what was planned and recent training: what went well, what to adjust next time (pace, effort, weights, reps, recovery). Max 90 words.`
       : `Tarefa: comenta ESTE treino face ao planeado e aos treinos recentes: o que correu bem e o que ajustar no próximo (ritmo, esforço, pesos, repetições, recuperação). Máximo 90 palavras.`,
