@@ -1886,7 +1886,7 @@ function evaluate(log,w,vdot,goal,opt){
 
 <script>
 /* ===================== Configuração (preenchida no deploy) ===================== */
-const APP_VER='202611252227';
+const APP_VER='202611282111';
 const CONFIG={
   SUPABASE_URL:'https://trnsidilnktcoeppnwhe.supabase.co',
   SUPABASE_ANON_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRybnNpZGlsbmt0Y29lcHBud2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzMzUxMDAsImV4cCI6MjEwOTkxMTEwMH0.cC964oQarxpfL_M-tW-F92UYV4dbbY9m9YMZTnn0GQk',
@@ -3362,6 +3362,9 @@ function openCant(id){
   openSheet(`<div class="row between"><h2>Não posso fazer</h2><button class="link" data-act="close">Fechar</button></div>
   <div class="small muted">${DOW[dow(w.date)]} ${fmtDate(w.date)} · ${esc(w.title)}. Escolhe o que se passa e eu ajusto o plano.</div>
   <div class="opts">
+    ${(()=>{const d=w.date<TODAY?TODAY:addDays(w.date,1),race=allW().some(x=>x.date===d&&x.race&&x.id!==w.id),busy=allW().filter(x=>x.date===d&&x.id!==w.id&&!logFor(x)&&!st.skipped?.includes(x.id)&&(x.type==='F')===(w.type==='F'));
+      if(!weekOf(d)||race||w.race)return'';const lab=d===TODAY?L('Fazer hoje','Do it today'):d===addDays(TODAY,1)?L('Fazer amanhã','Do it tomorrow'):`${L('Fazer','Do it')} ${DOW[dow(d)]} ${fmtDate(d)}`;
+      return `<button type="button" class="opt" data-act="cant-next" data-id="${id}"><span class="ic">➡️</span><span><b>${lab}</b><span class="small muted">${busy.length?L(`${DOW[dow(d)]} já tem ${tr(busy[0].title)}: passo-o para o próximo dia livre da semana.`,`${DOW[dow(d)]} already has ${tr(busy[0].title)}: I’ll move it to the next free day this week.`):L(`${DOW[dow(d)]} ${fmtDate(d)} está livre. O resto do plano fica igual.`,`${DOW[dow(d)]} ${fmtDate(d)} is free. The rest of the plan stays the same.`)}</span></span></button>`;})()}
     <button type="button" class="opt" data-act="move" data-id="${id}"><span class="ic">📅</span><span><b>Mudar de dia</b><span class="small muted">Faço noutro dia desta semana.</span></span></button>
     ${short?`<button type="button" class="opt" data-act="cant-short" data-id="${id}"><span class="ic">⏱️</span><span><b>Só tenho pouco tempo</b><span class="small muted">Troco por ${nf(cantKm(w))} km fáceis.</span></span></button>`:''}
     <button type="button" class="opt" data-act="cant-skip" data-id="${id}" data-v="tired"><span class="ic">😮‍💨</span><span><b>Estou cansado</b><span class="small muted">Salto este e alivio o próximo treino duro.</span></span></button>
@@ -3417,6 +3420,22 @@ function openMove(id){
   const opts=Array.from({length:7},(_,i)=>addDays(wk.start,i)).map(d=>{const o=wk.workouts.find(x=>x.date===d&&x.id!==w.id);const dis=d<TODAY||d===w.date;return `<button class="wrow" ${dis?'disabled style="opacity:.45"':''} data-act="move-to" data-id="${w.id}" data-d="${d}"><span class="d">${DOW[dow(d)]}<br><span class="muted tiny">${fmtDate(d)}</span></span><span>${o?`Troca com <b>${esc(o.title)}</b>`:'<span class="muted">Dia livre</span>'}</span><span></span></button>`;}).join('');
   openSheet(`<div class="row between"><h2>Mudar ${esc(lc1(w.title))}</h2><button class="link" data-act="close">Fechar</button></div><div class="small muted">Escolhe outro dia desta semana. Se já houver um treino nesse dia, os dois trocam. Evita pôr dois treinos de qualidade em dias seguidos.</div><div class="card" style="padding:0;gap:0">${opts}</div>`);
 }
+// passa o treino para o dia seguinte (ou para hoje, se já passou); o treino que lá estava vai para o próximo dia livre
+function cantNext(id){const w=allW().find(x=>x.id===id);if(!w)return;const d=w.date<TODAY?TODAY:addDays(w.date,1),from=weekOf(w.date),to=weekOf(d);
+  if(!to||w.race||allW().some(x=>x.date===d&&x.race&&x.id!==w.id))return toast(L('Esse dia não dá (prova ou fim do plano). Escolhe outro dia.','That day doesn’t work (race or end of plan). Pick another day.'));
+  const isHard=x=>x.type==='Q'||x.type==='L'||x.hx||x.gym;
+  const others=allW().filter(x=>x.date===d&&x.id!==w.id&&!logFor(x)&&!st.skipped?.includes(x.id)&&(x.type==='F')===(w.type==='F'));
+  const old=w.date;if(from!==to){from.workouts=from.workouts.filter(x=>x!==w);to.workouts.push(w);}w.date=d;w.movedFrom=w.movedFrom||old;
+  const notes=[];
+  for(const o of others){const wk=weekOf(o.date),cand=Array.from({length:7},(_,i)=>addDays(wk.start,i)).filter(x=>x>d&&x>TODAY&&!wk.workouts.some(y=>y!==o&&y.date===x&&!st.skipped?.includes(y.id)&&(y.type==='F')===(o.type==='F')));
+    const free=cand.find(x=>!(isHard(o)&&wk.workouts.some(y=>y!==o&&isHard(y)&&Math.abs(daysBetween(x,y.date))===1)))||cand[0];
+    if(free){o.date=free;notes.push(L(`${tr(o.title)} passou para ${DOW[dow(free)]}`,`${tr(o.title)} moved to ${DOW[dow(free)]}`));}
+    else if(!isHard(o)){st.skipped=st.skipped||[];st.skipped.push(o.id);notes.push(L(`${tr(o.title)} saltado (não havia dia livre)`,`${tr(o.title)} skipped (no free day)`));}
+    else{st.skipped=st.skipped||[];st.skipped.push(o.id);notes.push(L(`${tr(o.title)} saltado para não juntar dois treinos duros`,`${tr(o.title)} skipped to avoid two hard sessions`));}}
+  for(const wk of new Set([from,to]))wk.workouts.sort((a,b)=>a.date<b.date?-1:1);
+  const hardNext=isHard(w)&&allW().some(y=>y!==w&&isHard(y)&&!logFor(y)&&Math.abs(daysBetween(d,y.date))===1);
+  addNote(`${tr(w.title)}: ${L('passado de','moved from')} ${fmtDate(old)} ${L('para','to')} ${fmtDate(d)}.${notes.length?' '+notes.join('. ')+'.':''}`,'info');
+  persist();closeSheet();render();toast((d===TODAY?L('Passado para hoje','Moved to today'):L('Passado para amanhã','Moved to tomorrow'))+(notes.length?' · '+notes[0]:'')+(hardNext?' · '+L('atenção: dois treinos duros seguidos','note: two hard days in a row'):''));}
 function moveTo(id,d){
   const w=allW().find(x=>x.id===id),wk=weekOf(w.date);
   const o=wk.workouts.find(x=>x.date===d&&x.id!==w.id);
@@ -3663,6 +3682,7 @@ document.addEventListener('click',e=>{
   else if(a==='sugg-no'){st.dismissed=st.dismissed||[];st.dismissed.push(st.suggest.week);st.suggest=null;persist();render();}
   else if(a==='fdone'){const w=allW().find(x=>x.id===id);const lg={date:w.date<=TODAY?w.date:TODAY,wid:w.id,wtype:'F',dist:0,time:0,rpe:5};st.logs.push(lg);alignLogDay(lg,w);persist();render();if(w.gym||w.hx)celebrate(lg,w);else{closeSheet();toast('Força feita. Boa!');}}
   else if(a==='move')openMove(id);
+  else if(a==='cant-next')cantNext(id);
   else if(a==='cant')openCant(id);
   else if(a==='cant-short')cantShort(id);
   else if(a==='cant-skip')cantSkip(id,b.dataset.v);
