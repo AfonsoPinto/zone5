@@ -36,3 +36,5 @@ Pôr o Client ID em `CONFIG.STRAVA_CLIENT_ID` no `index.html`.
 
 ## Estado (30 nov 2026)
 Ligado. Client ID 302247. A função está publicada com o endereço `dynamic-responder` (segredo `STRAVA_FUNCTION_URL` aponta para ele; `CONFIG.STRAVA_FN='dynamic-responder'`).
+
+- Webhook registado (subscription id 392880) em 2026-11-30.
