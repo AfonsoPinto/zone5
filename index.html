@@ -222,6 +222,7 @@ h2{font-size:25px}
 .restday{flex-direction:row;align-items:center;gap:14px}
 button.aih-props{width:100%;border:none;text-align:left;min-height:0;color:var(--ink)}
 details.wud>summary{cursor:pointer;list-style:none;color:var(--muted);font-weight:700;padding:2px 0}details.wud>summary::-webkit-details-marker{display:none}
+.svinv{border:1px solid color-mix(in srgb,#FC4C02 40%,transparent)!important;background:linear-gradient(160deg,color-mix(in srgb,#FC4C02 10%,var(--surface)),var(--surface))!important}.svb{background:#FC4C02!important;color:#fff;font-weight:900;font-size:20px}.linkbtn{background:none;border:none;padding:4px 0;text-decoration:underline;cursor:pointer}
 .notifc{border:1px solid color-mix(in srgb,var(--warn) 40%,transparent)!important;background:linear-gradient(160deg,color-mix(in srgb,var(--warn) 12%,var(--surface)),var(--surface))!important}.nbell{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:22px;flex:none;background:color-mix(in srgb,var(--warn) 22%,var(--soft))}
 .game{gap:12px}.lvl{width:58px;height:58px;border-radius:18px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffb547,#ff5a3c);color:#1a0d05;box-shadow:0 8px 20px -8px #ff8a3d}.lvl b{font-family:var(--display);font-size:24px;line-height:1}.lvl span{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
 .xpbar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin:6px 0 4px}.xpbar>div{height:100%;background:linear-gradient(90deg,#ffb547,#ff5a3c);border-radius:4px}.xpbar.sm{height:6px}
@@ -1899,7 +1900,7 @@ function evaluate(log,w,vdot,goal,opt){
 
 <script>
 /* ===================== Configuração (preenchida no deploy) ===================== */
-const APP_VER='202611301743';
+const APP_VER='202611301807';
 const CONFIG={
   SUPABASE_URL:'https://trnsidilnktcoeppnwhe.supabase.co',
   SUPABASE_ANON_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRybnNpZGlsbmt0Y29lcHBud2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzMzUxMDAsImV4cCI6MjEwOTkxMTEwMH0.cC964oQarxpfL_M-tW-F92UYV4dbbY9m9YMZTnn0GQk',
@@ -2337,6 +2338,9 @@ function notifCardHtml(){
   if(Notification.permission==='granted'&&st.remind===undefined&&!autoRm){autoRm=true;setTimeout(()=>remindOn(true),300);return'';}
   if(Notification.permission==='denied'||st.remind?.on===false&&st.remind?.manual||st.notifAsk&&daysBetween(st.notifAsk,TODAY)<7)return'';
   return `<section class="card notifc"><div class="row" style="flex-wrap:nowrap;gap:12px;align-items:flex-start"><span class="nbell">🔔</span><div><b>${L('Ativa as notificações','Turn on notifications')}</b><div class="small muted">${L('Avisamos-te do treino do dia, do resumo da semana e de quem te dá kudos. Podes mudar a hora ou desligar quando quiseres.','We’ll remind you of today’s workout, send a weekly summary and tell you who gave you kudos. Change the time or turn off anytime.')}</div></div></div><div class="btns"><button class="primary" data-act="rm-on">${L('Ativar','Turn on')}</button><button class="ghost" data-act="notif-later">${L('Agora não','Not now')}</button></div></section>`;}
+function stravaInviteHtml(){
+  if(!stravaOn()||!SV.loaded||SV.link||st.svAskNo||st.svAsk&&daysBetween(st.svAsk,TODAY)<7)return'';
+  return `<section class="card svinv"><div class="row" style="flex-wrap:nowrap;gap:12px;align-items:flex-start"><span class="nbell svb">S</span><div><b>${L('Liga o Strava','Connect Strava')}</b><div class="small muted">${L('Cada corrida que gravares no Strava entra sozinha na Zone5, já associada ao treino do dia e analisada. Também traz as tuas sapatilhas e os últimos 90 dias para acertar o plano.','Every run you record on Strava lands in Zone5 automatically, matched to the day’s workout and analysed. It also brings your shoes and last 90 days to tune your plan.')}</div></div></div><div class="btns"><button class="strava" data-act="sv-on">${L('Ligar ao Strava','Connect with Strava')}</button><button class="ghost" data-act="sv-later">${L('Agora não','Not now')}</button></div><button class="linkbtn small muted" data-act="sv-never" style="margin-top:6px">${L('Não uso o Strava','I don’t use Strava')}</button></section>`;}
 function remindHtml(){
   const isIOS=/iPhone|iPad/.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   const r=st.remind||{};
@@ -2370,7 +2374,7 @@ async function stravaLoadLink(){
 }
 async function stravaTick(force){
   if(!stravaOn()||SV.busy||!st?.profile)return;
-  if(!SV.loaded)await stravaLoadLink();
+  if(!SV.loaded){await stravaLoadLink();if(!SV.link&&tab==='hoje'&&!$('#sheetBg').classList.contains('open'))render();}
   if(!SV.link)return;
   const last=+(localStorage.getItem('zone5.svSync')||0);
   SV.busy=true;
@@ -2741,7 +2745,7 @@ function hojeHtml(){
   if(st.suggest){AL.push(`<section class="card suggest"><h3>Sugestão: aliviar a próxima semana</h3><div class="small">${esc(st.suggest.why)} Recomendo reduzir a semana de ${fmtDate(st.suggest.week)} em cerca de 20%.</div><div class="btns"><button class="primary" data-act="sugg-yes">Aplicar</button><button class="ghost" data-act="sugg-no">Ignorar</button></div></section>`);}
   if(st.gcal?.pending&&st.gcal?.last)AL.push(`<section class="card"><div class="row between"><span class="small">O plano mudou. O teu Google Calendar está por atualizar.</span><button data-act="gc-now">Atualizar</button></div></section>`);
   AL.push(stravaCardsHtml(),wxSuggestHtml(),shoeAlertHtml(),recapHtml());
-  out+=notifCardHtml();
+  {const nc=notifCardHtml();out+=nc||stravaInviteHtml();}
   out+=aiHeroHtml();
   out+=nudgeHtml();
   const nxH=`<div class="sec"><b>${L('Próximo treino','Next workout')}</b><span class="small muted">${next?DOW[dow(next.date)]+' '+fmtDate(next.date):''}</span></div>`;
@@ -3774,6 +3778,8 @@ document.addEventListener('click',e=>{
   else if(a==='wx-here')wxHere();
   else if(a==='wx-off'){st.wxLoc=null;WX=null;try{localStorage.removeItem('zone5.wx');}catch(e){}persist();render();}
   else if(a==='rm-on')remindOn();
+  else if(a==='sv-later'){st.svAsk=TODAY;persist();render();}
+  else if(a==='sv-never'){st.svAskNo=true;persist();render();toast(L('Podes ligar mais tarde em Perfil → Ajustes','You can connect later in Profile → Settings'));}
   else if(a==='notif-later'){st.notifAsk=TODAY;persist();render();}
   else if(a==='sv-on')stravaConnect();
   else if(a==='sv-off')stravaDisconnect();
