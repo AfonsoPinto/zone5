@@ -1899,7 +1899,7 @@ function evaluate(log,w,vdot,goal,opt){
 
 <script>
 /* ===================== Configuração (preenchida no deploy) ===================== */
-const APP_VER='202611301245';
+const APP_VER='202611301246';
 const CONFIG={
   SUPABASE_URL:'https://trnsidilnktcoeppnwhe.supabase.co',
   SUPABASE_ANON_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRybnNpZGlsbmt0Y29lcHBud2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzMzUxMDAsImV4cCI6MjEwOTkxMTEwMH0.cC964oQarxpfL_M-tW-F92UYV4dbbY9m9YMZTnn0GQk',
@@ -3488,14 +3488,14 @@ function cantNext(id){const w=allW().find(x=>x.id===id);if(!w)return;const d=w.d
   const isHard=x=>x.type==='Q'||x.type==='L'||x.hx||x.gym;
   const old=w.date;
   const notes=placeOn(w,d);
-  for(const wk of new Set([from,to]))wk.workouts.sort((a,b)=>a.date<b.date?-1:1);
+  for(const wk of new Set([from,to].filter(Boolean)))wk.workouts.sort((a,b)=>a.date<b.date?-1:1);
   const hardNext=isHard(w)&&allW().some(y=>y!==w&&isHard(y)&&!logFor(y)&&Math.abs(daysBetween(d,y.date))===1);
   addNote(`${tr(w.title)}: ${L('passado de','moved from')} ${fmtDate(old)} ${L('para','to')} ${fmtDate(d)}.${notes.length?' '+notes.join('. ')+'.':''}`,'info');
   persist();closeSheet();render();toast((d===TODAY?L('Passado para hoje','Moved to today'):L('Passado para amanhã','Moved to tomorrow'))+(notes.length?' · '+notes[0]:'')+(hardNext?' · '+L('atenção: dois treinos duros seguidos','note: two hard days in a row'):''));}
 // põe o treino w no dia d; o treino da mesma modalidade que lá estava passa para o próximo dia livre (ou é saltado)
 function placeOn(w,d){const isHard=x=>x.type==='Q'||x.type==='L'||x.hx||x.gym,from=weekOf(w.date),to=weekOf(d);
   const others=allW().filter(x=>x.date===d&&x.id!==w.id&&!logFor(x)&&!st.skipped?.includes(x.id)&&(x.type==='F')===(w.type==='F'));
-  if(from&&to&&from!==to){from.workouts=from.workouts.filter(x=>x!==w);to.workouts.push(w);}w.movedFrom=w.movedFrom||w.date;w.date=d;st.skipped=(st.skipped||[]).filter(x=>x!==w.id);
+  if(to&&from!==to){if(from)from.workouts=from.workouts.filter(x=>x!==w);if(!to.workouts.includes(w))to.workouts.push(w);}w.movedFrom=w.movedFrom||w.date;w.date=d;st.skipped=(st.skipped||[]).filter(x=>x!==w.id);
   const notes=[];
   for(const o of others){const wk=weekOf(o.date),cand=Array.from({length:7},(_,i)=>addDays(wk.start,i)).filter(x=>x>d&&x>TODAY&&!wk.workouts.some(y=>y!==o&&y.date===x&&!st.skipped?.includes(y.id)&&(y.type==='F')===(o.type==='F')));
     const free=cand.find(x=>!(isHard(o)&&wk.workouts.some(y=>y!==o&&isHard(y)&&Math.abs(daysBetween(x,y.date))===1)))||cand[0];
