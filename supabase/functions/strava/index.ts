@@ -110,10 +110,12 @@ async function syncUser(userId: string, max = 12) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const url = new URL(req.url);
-  const action = url.searchParams.get("action") ?? "";
+  const action = (url.searchParams.get("action") ?? "").split("?")[0];
+  // o Strava junta os seus parâmetros (hub.*) ao endereço; reconhece o pedido mesmo que venham "colados" ao action
+  const isHook = action === "webhook" || url.searchParams.has("hub.challenge") || url.searchParams.has("hub.verify_token");
 
   // ---- Webhook do Strava ----
-  if (action === "webhook") {
+  if (isHook) {
     if (req.method === "GET") {
       if (url.searchParams.get("hub.verify_token") !== env("STRAVA_VERIFY_TOKEN")) return new Response("forbidden", { status: 403 });
       return json({ "hub.challenge": url.searchParams.get("hub.challenge") });
