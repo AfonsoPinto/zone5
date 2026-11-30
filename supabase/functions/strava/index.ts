@@ -109,8 +109,10 @@ async function syncUser(userId: string, max = 12) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
-  const url = new URL(req.url);
-  const action = (url.searchParams.get("action") ?? "").split("?")[0];
+  // o Strava junta "?hub..." a um endereço que já tem "?action=webhook"; troca os "?" extra por "&" para ler tudo
+  const raw = req.url.replace(/\?/g, (m, i, s) => (s.indexOf("?") === i ? m : "&"));
+  const url = new URL(raw);
+  const action = url.searchParams.get("action") ?? "";
   // o Strava junta os seus parâmetros (hub.*) ao endereço; reconhece o pedido mesmo que venham "colados" ao action
   const isHook = action === "webhook" || url.searchParams.has("hub.challenge") || url.searchParams.has("hub.verify_token");
 
