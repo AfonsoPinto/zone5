@@ -1900,7 +1900,7 @@ function evaluate(log,w,vdot,goal,opt){
 
 <script>
 /* ===================== Configuração (preenchida no deploy) ===================== */
-const APP_VER='202611301807';
+const APP_VER='202611301815';
 const CONFIG={
   SUPABASE_URL:'https://trnsidilnktcoeppnwhe.supabase.co',
   SUPABASE_ANON_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRybnNpZGlsbmt0Y29lcHBud2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzMzUxMDAsImV4cCI6MjEwOTkxMTEwMH0.cC964oQarxpfL_M-tW-F92UYV4dbbY9m9YMZTnn0GQk',
@@ -2424,8 +2424,31 @@ async function stravaPull(){
 function decodePoly(str){const o=[];if(!str)return o;let i=0,lat=0,lng=0;while(i<str.length){for(const k of[0,1]){let b,sh=0,r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5;}while(b>=32&&i<str.length);const d=r&1?~(r>>1):r>>1;if(k)lng+=d;else lat+=d;}o.push([Math.round(lat)/1e5,Math.round(lng)/1e5]);}return o;}
 function stravaDescribe(log,w){
   const e=log.eval||{};const ok=e.cls==='up'?'✓':e.cls==='down'?'•':'✓';
-  const txt=`Zone5 · ${tr(w.title)} ${ok} ${fmtPace(log.time/log.dist)}/km${log.fast?` · ${LANG==='pt'?'partes rápidas':'fast parts'} ${fmtPace(log.fast)}/km`:''}`;
+  const head=`Zone5 · ${tr(w.title)} ${ok} ${fmtPace(log.time/log.dist)}/km${log.fast?` · ${LANG==='pt'?'partes rápidas':'fast parts'} ${fmtPace(log.fast)}/km`:''}`;
+  let goal='';try{goal=stravaGoalLine(log.date||w.date);}catch(e){}
+  const txt=goal?head+'\n'+goal:head;
   stravaCall('describe',{id:log.stravaId,text:txt}).catch(()=>{});
+}
+// linha de objetivo para a descrição no Strava: prova/objetivo de cada pessoa, contagem e semana do plano
+function stravaGoalLine(day){
+  const p=st.profile,gt=p.goalType,d=day||TODAY;
+  const left=dt=>{const n=daysBetween(d,dt);return n<=0?null:n===1?L('é amanhã','it’s tomorrow'):n<15?L(`faltam ${n} dias`,`${n} days to go`):L(`faltam ${Math.ceil(n/7)} semanas`,`${Math.ceil(n/7)} weeks to go`);};
+  const ws=st.plan?.weeks||[],wi=ws.findIndex(x=>d>=x.start&&d<addDays(x.start,7));
+  const wk=wi>=0&&ws.length>1?L(`semana ${wi+1}/${ws.length}`,`week ${wi+1}/${ws.length}`):'';
+  const parts=[];
+  if((gt==='race'||gt==='hyrox')&&p.raceDate&&p.raceDate>=d){
+    const nm=gt==='hyrox'?(p.raceName||'HYROX'):(p.raceName||gLabel());
+    const extra=gt==='race'?[gKm()?String(gKm()).replace('.',LANG==='pt'?',':'.')+' km':'',p.goalTime?L('objetivo ','goal ')+fmtTime(p.goalTime):''].filter(Boolean).join(', '):'';
+    parts.push(`🎯 ${nm}${extra?` (${extra})`:''}`,left(p.raceDate),wk);
+  }else{
+    const g=gt==='gym'?L('Corrida de apoio','Support run')+' · '+tr(GYM_GOALS[p.gymGoal||'muscle'][1]):gt==='hyrox'?L('Preparação HYROX','HYROX prep'):({race:L('Preparar a próxima prova','Building to the next race'),start:L('A caminho dos primeiros 5 km','On the way to a first 5K'),back:L('De volta à corrida','Getting back to running'),maintain:L('Manter a forma','Staying in shape')})[gt]||'';
+    if(g)parts.push('🎯 '+g,wk);
+  }
+  const nx=(st.extraRaces||[]).filter(r=>r.date>d).sort((a,b)=>a.date<b.date?-1:1)[0];
+  if(nx&&(!p.raceDate||nx.date<p.raceDate)&&daysBetween(d,nx.date)<=42){const n=daysBetween(d,nx.date);parts.push(L('próxima prova: ','next race: ')+nx.name+' '+(n===1?L('amanhã','tomorrow'):n<15?L(`em ${n} dias`,`in ${n} days`):L(`em ${Math.ceil(n/7)} semanas`,`in ${Math.ceil(n/7)} weeks`)));}
+  let line=parts.filter(Boolean).join(' · ');
+  try{const r=records();if(r.streak>=2)line+=(line?'\n':'')+L(`🔥 ${r.streak} semanas seguidas a cumprir o plano`,`🔥 ${r.streak} weeks in a row on plan`);}catch(e){}
+  return line;
 }
 async function stravaConnect(){
   try{const r=await stravaCall('start',{return_url:location.origin+location.pathname});if(r.url)location.href=r.url;else throw 0;}
