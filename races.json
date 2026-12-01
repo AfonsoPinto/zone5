@@ -1,34 +1,48 @@
 {
- "updated": "2026-11-17",
+ "updated": "2026-12-01",
  "note": "Atualizado por uma tarefa agendada mensal. hyrox: start/end do fim de semana do evento; running: provas de corrida extra (mesmo formato de RACES no index.html).",
  "hyrox": [
   {
-   "name": "HYROX Poznań",
-   "cc": "PL",
+   "name": "HYROX London ExCeL",
+   "cc": "GB",
    "region": "eu",
-   "start": "2026-11-20",
-   "end": "2026-11-22"
+   "start": "2026-12-02",
+   "end": "2026-12-06"
   },
   {
-   "name": "HYROX Utrecht",
-   "cc": "NL",
-   "region": "eu",
-   "start": "2026-11-26",
-   "end": "2026-11-29"
-  },
-  {
-   "name": "HYROX Johannesburg",
-   "cc": "ZA",
+   "name": "HYROX Anaheim",
+   "cc": "US",
    "region": "world",
-   "start": "2026-11-27",
-   "end": "2026-11-29"
+   "start": "2026-12-03",
+   "end": "2026-12-06"
   },
   {
    "name": "HYROX Milan",
    "cc": "IT",
    "region": "eu",
+   "start": "2026-12-04",
+   "end": "2026-12-06"
+  },
+  {
+   "name": "HYROX Sanya",
+   "cc": "CN",
+   "region": "world",
    "start": "2026-12-05",
    "end": "2026-12-06"
+  },
+  {
+   "name": "HYROX Melbourne",
+   "cc": "AU",
+   "region": "world",
+   "start": "2026-12-09",
+   "end": "2026-12-13"
+  },
+  {
+   "name": "HYROX Nashville",
+   "cc": "US",
+   "region": "world",
+   "start": "2026-12-09",
+   "end": "2026-12-13"
   },
   {
    "name": "HYROX Frankfurt",
@@ -36,6 +50,48 @@
    "region": "eu",
    "start": "2026-12-10",
    "end": "2026-12-13"
+  },
+  {
+   "name": "HYROX Kuala Lumpur",
+   "cc": "MY",
+   "region": "world",
+   "start": "2026-12-10",
+   "end": "2026-12-13"
+  },
+  {
+   "name": "HYROX Stockholm",
+   "cc": "SE",
+   "region": "eu",
+   "start": "2026-12-10",
+   "end": "2026-12-13"
+  },
+  {
+   "name": "HYROX Paris",
+   "cc": "FR",
+   "region": "eu",
+   "start": "2026-12-12",
+   "end": "2026-12-20"
+  },
+  {
+   "name": "HYROX Gent",
+   "cc": "BE",
+   "region": "eu",
+   "start": "2026-12-17",
+   "end": "2026-12-20"
+  },
+  {
+   "name": "HYROX Vancouver",
+   "cc": "CA",
+   "region": "world",
+   "start": "2026-12-17",
+   "end": "2026-12-20"
+  },
+  {
+   "name": "HYROX Helsinki",
+   "cc": "FI",
+   "region": "eu",
+   "start": "2026-12-18",
+   "end": "2026-12-20"
   },
   {
    "name": "HYROX Hong Kong",
@@ -56,14 +112,7 @@
    "cc": "JP",
    "region": "world",
    "start": "2027-01-21",
-   "end": "2027-01-24"
-  },
-  {
-   "name": "HYROX Auckland",
-   "cc": "NZ",
-   "region": "world",
-   "start": "2027-01-21",
-   "end": "2027-01-24"
+   "end": "2027-01-25"
   },
   {
    "name": "HYROX Amsterdam",
@@ -94,25 +143,18 @@
    "end": "2027-02-07"
   },
   {
-   "name": "HYROX Bilbao",
-   "cc": "ES",
-   "region": "ib",
-   "start": "2027-02-06",
+   "name": "HYROX Auckland",
+   "cc": "NZ",
+   "region": "world",
+   "start": "2027-02-04",
    "end": "2027-02-07"
   },
   {
-   "name": "HYROX Chicago",
-   "cc": "US",
-   "region": "world",
-   "start": "2027-02-11",
-   "end": "2027-02-15"
-  },
-  {
-   "name": "HYROX Phoenix",
-   "cc": "US",
-   "region": "world",
-   "start": "2027-02-11",
-   "end": "2027-02-15"
+   "name": "HYROX Bilbao",
+   "cc": "ES",
+   "region": "ib",
+   "start": "2027-02-05",
+   "end": "2027-02-07"
   },
   {
    "name": "HYROX Bangkok",
@@ -122,11 +164,25 @@
    "end": "2027-02-14"
   },
   {
+   "name": "HYROX Chicago",
+   "cc": "US",
+   "region": "world",
+   "start": "2027-02-11",
+   "end": "2027-02-15"
+  },
+  {
    "name": "HYROX Basel",
    "cc": "CH",
    "region": "eu",
    "start": "2027-02-12",
    "end": "2027-02-14"
+  },
+  {
+   "name": "HYROX Cancun",
+   "cc": "MX",
+   "region": "world",
+   "start": "2027-02-18",
+   "end": "2027-02-21"
   },
   {
    "name": "HYROX Katowice",
@@ -143,11 +199,11 @@
    "end": "2027-02-21"
   },
   {
-   "name": "HYROX Cancun",
-   "cc": "MX",
+   "name": "HYROX Phoenix",
+   "cc": "US",
    "region": "world",
-   "start": "2027-02-19",
-   "end": "2027-02-21"
+   "start": "2027-02-25",
+   "end": "2027-02-28"
   },
   {
    "name": "HYROX Mechelen",
@@ -155,6 +211,20 @@
    "region": "eu",
    "start": "2027-03-03",
    "end": "2027-03-07"
+  },
+  {
+   "name": "HYROX Hanoi",
+   "cc": "VN",
+   "region": "world",
+   "start": "2027-03-06",
+   "end": "2027-03-07"
+  },
+  {
+   "name": "HYROX Santiago",
+   "cc": "CL",
+   "region": "world",
+   "start": "2027-03-06",
+   "end": "2027-03-06"
   },
   {
    "name": "HYROX Glasgow",
@@ -174,7 +244,7 @@
    "name": "HYROX Taipei",
    "cc": "TW",
    "region": "world",
-   "start": "2027-03-13",
+   "start": "2027-03-12",
    "end": "2027-03-14"
   },
   {
@@ -199,6 +269,13 @@
    "end": "2027-03-21"
   },
   {
+   "name": "HYROX Cape Town",
+   "cc": "ZA",
+   "region": "world",
+   "start": "2027-03-25",
+   "end": "2027-03-28"
+  },
+  {
    "name": "HYROX Copenhagen",
    "cc": "DK",
    "region": "eu",
@@ -213,30 +290,23 @@
    "end": "2027-03-28"
   },
   {
-   "name": "HYROX Cape Town",
-   "cc": "ZA",
-   "region": "world",
-   "start": "2027-03-26",
-   "end": "2027-03-28"
-  },
-  {
    "name": "HYROX Brisbane",
    "cc": "AU",
    "region": "world",
    "start": "2027-03-31",
+   "end": "2027-04-05"
+  },
+  {
+   "name": "HYROX Houston",
+   "cc": "US",
+   "region": "world",
+   "start": "2027-04-01",
    "end": "2027-04-04"
   },
   {
    "name": "HYROX Rotterdam",
    "cc": "NL",
    "region": "eu",
-   "start": "2027-04-01",
-   "end": "2027-04-04"
-  },
-  {
-   "name": "HYROX Houston",
-   "cc": "US",
-   "region": "world",
    "start": "2027-04-01",
    "end": "2027-04-04"
   },
@@ -251,7 +321,7 @@
    "name": "HYROX Warsaw",
    "cc": "PL",
    "region": "eu",
-   "start": "2027-04-05",
+   "start": "2027-04-07",
    "end": "2027-04-11"
   },
   {
@@ -272,7 +342,7 @@
    "name": "HYROX Málaga",
    "cc": "ES",
    "region": "ib",
-   "start": "2027-04-14",
+   "start": "2027-04-15",
    "end": "2027-04-18"
   },
   {
@@ -311,6 +381,13 @@
    "end": "2027-04-25"
   },
   {
+   "name": "HYROX London Olympia",
+   "cc": "GB",
+   "region": "eu",
+   "start": "2027-04-24",
+   "end": "2027-05-02"
+  },
+  {
    "name": "HYROX Krakow",
    "cc": "PL",
    "region": "eu",
@@ -332,15 +409,22 @@
    "end": "2027-05-16"
   },
   {
-   "name": "HYROX San Diego",
-   "cc": "US",
-   "region": "world",
-   "start": "2027-05-13",
+   "name": "HYROX Lyon",
+   "cc": "FR",
+   "region": "eu",
+   "start": "2027-05-12",
    "end": "2027-05-16"
   },
   {
    "name": "HYROX Incheon",
    "cc": "KR",
+   "region": "world",
+   "start": "2027-05-13",
+   "end": "2027-05-16"
+  },
+  {
+   "name": "HYROX San Diego",
+   "cc": "US",
    "region": "world",
    "start": "2027-05-13",
    "end": "2027-05-16"
@@ -389,5 +473,123 @@
    "note": "qualificados"
   }
  ],
- "running": []
+ "running": [
+  {
+   "id": "ssporto26",
+   "name": "São Silvestre do Porto",
+   "city": "Porto",
+   "cc": "PT",
+   "date": "2026-12-20",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "nassos26",
+   "name": "Cursa dels Nassos",
+   "city": "Barcelona",
+   "cc": "ES",
+   "date": "2026-12-31",
+   "km": 10,
+   "terrain": "flat"
+  },
+  {
+   "id": "valencia10k27",
+   "name": "10K Valencia Ibercaja",
+   "city": "Valência",
+   "cc": "ES",
+   "date": "2027-01-10",
+   "km": 10,
+   "terrain": "flat"
+  },
+  {
+   "id": "granollers27",
+   "name": "La Mitja Marató de Granollers",
+   "city": "Granollers",
+   "cc": "ES",
+   "date": "2027-01-24",
+   "km": 21.0975,
+   "terrain": "hilly"
+  },
+  {
+   "id": "santapola27",
+   "name": "Medio Maratón Internacional de Santa Pola",
+   "city": "Santa Pola",
+   "cc": "ES",
+   "date": "2027-01-24",
+   "km": 21.0975,
+   "terrain": "flat"
+  },
+  {
+   "id": "murcia27",
+   "name": "TotalEnergies Maratón de Murcia Costa Cálida",
+   "city": "Múrcia",
+   "cc": "ES",
+   "date": "2027-02-07",
+   "km": 42.195,
+   "terrain": "flat"
+  },
+  {
+   "id": "bcnhalf27",
+   "name": "Mitja Marató Barcelona",
+   "city": "Barcelona",
+   "cc": "ES",
+   "date": "2027-02-14",
+   "km": 21.0975,
+   "terrain": "flat"
+  },
+  {
+   "id": "zaragoza27",
+   "name": "Maratón de Zaragoza",
+   "city": "Saragoça",
+   "cc": "ES",
+   "date": "2027-04-18",
+   "km": 42.195,
+   "terrain": "flat"
+  },
+  {
+   "id": "aveiro27",
+   "name": "Maratona da Europa – Aveiro",
+   "city": "Aveiro",
+   "cc": "PT",
+   "date": "2027-04-25",
+   "km": 42.195,
+   "terrain": "flat"
+  },
+  {
+   "id": "aveirohalf27",
+   "name": "Meia Maratona da Europa – Aveiro",
+   "city": "Aveiro",
+   "cc": "PT",
+   "date": "2027-04-25",
+   "km": 21.0975,
+   "terrain": "flat"
+  },
+  {
+   "id": "portohalf27",
+   "name": "Meia Maratona do Porto",
+   "city": "Porto",
+   "cc": "PT",
+   "date": "2027-09-19",
+   "km": 21.0975,
+   "terrain": "flat"
+  },
+  {
+   "id": "valenciahalf27",
+   "name": "Medio Maratón Valencia Trinidad Alfonso",
+   "city": "Valência",
+   "cc": "ES",
+   "date": "2027-10-24",
+   "km": 21.0975,
+   "terrain": "flat"
+  },
+  {
+   "id": "behobia27",
+   "name": "Behobia – San Sebastián",
+   "city": "San Sebastián",
+   "cc": "ES",
+   "date": "2027-11-14",
+   "km": 20,
+   "terrain": "hilly"
+  }
+ ]
 }
