@@ -1900,7 +1900,7 @@ function evaluate(log,w,vdot,goal,opt){
 
 <script>
 /* ===================== Configuração (preenchida no deploy) ===================== */
-const APP_VER='202612010255';
+const APP_VER='202612010300';
 const CONFIG={
   SUPABASE_URL:'https://trnsidilnktcoeppnwhe.supabase.co',
   SUPABASE_ANON_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRybnNpZGlsbmt0Y29lcHBud2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzMzUxMDAsImV4cCI6MjEwOTkxMTEwMH0.cC964oQarxpfL_M-tW-F92UYV4dbbY9m9YMZTnn0GQk',
@@ -2373,6 +2373,15 @@ async function stravaLoadLink(){
     if(ch)persist();
   }
 }
+// prepara o texto (treino + objetivo) de cada dia das próximas 3 semanas, para o servidor escrever no Strava sem a app aberta
+function stravaPrep(){
+  if(!SV.link||!st?.plan)return;
+  const d={};
+  for(let i=-1;i<21;i++){const day=addDays(TODAY,i);const w=allW().find(x=>x.date===day&&x.type!=='F');let g='';try{g=stravaGoalLine(day);}catch(e){}d[day]={t:w?tr(w.title):null,g};}
+  const pre={lang:LANG,d},o=st.strava?.pre;
+  if(o&&JSON.stringify(o)===JSON.stringify(pre))return;
+  st.strava={...(st.strava||{}),pre};persist();
+}
 async function stravaTick(force){
   if(!stravaOn()||SV.busy||!st?.profile)return;
   if(!SV.loaded){await stravaLoadLink();if(!SV.link&&tab==='hoje'&&!$('#sheetBg').classList.contains('open'))render();}
@@ -2383,6 +2392,7 @@ async function stravaTick(force){
     let err=false;
     if(force||Date.now()-last>10*60e3){try{await stravaCall('sync');localStorage.setItem('zone5.svSync',String(Date.now()));await stravaLoadLink();}catch(e){err=true;}}
     const added=await stravaPull();
+    try{stravaPrep();}catch(e){}
     st.strava={...(st.strava||{}),lastCheck:Date.now()};persist();
     if(force){if(err)toast(L('Não foi possível falar com o Strava agora. Tenta daqui a pouco.','Couldn’t reach Strava right now. Try again shortly.'));
       else if(!svOpt('runs'))toast(L('A importação de corridas está desligada','Run import is off'));
@@ -3317,7 +3327,7 @@ function icsText(){
 }
 function bindAjustes(){
   $('#gcTime').onchange=e=>{st.gcal=st.gcal||{};st.gcal.time=e.target.value;persist();};
-  document.querySelectorAll('[data-svo]').forEach(i=>i.onchange=()=>{const k=i.dataset.svo;st.strava={...(st.strava||{}),[k]:i.checked};persist();if(k==='runs'&&i.checked)stravaTick(true);});
+  document.querySelectorAll('[data-svo]').forEach(i=>i.onchange=()=>{const k=i.dataset.svo;st.strava={...(st.strava||{}),[k]:i.checked};persist();if(k==='writeback'){try{stravaPrep();}catch(e){}if(i.checked){let n=0;for(const l of st.logs||[])if(l.stravaId&&daysBetween(l.date,TODAY)<=2){const w=allW().find(x=>logFor(x)===l);if(w){stravaDescribe(l,w);n++;}}if(n)toast(L(`Descrição acrescentada a ${n} corrida${n>1?'s':''} recente${n>1?'s':''} no Strava`,`Description added to ${n} recent run${n>1?'s':''} on Strava`));}}if(k==='runs'&&i.checked)stravaTick(true);});
   {const rh=$('#rmHour');if(rh)rh.onchange=e=>{st.remind={...(st.remind||{}),hour:+e.target.value};persist();pushSync();toast(L('Hora guardada','Time saved'));};}
   {const rw=$('#rmWeekly');if(rw)rw.onchange=e=>{st.remind={...(st.remind||{}),weekly:e.target.checked};persist();pushSync();};}
   document.querySelectorAll('[data-rmt]').forEach(x=>x.onchange=e=>{st.remind={...(st.remind||{}),types:{...(st.remind?.types||{}),[x.dataset.rmt]:e.target.checked}};persist();pushSync();});

@@ -69,11 +69,36 @@ async function storeActivity(userId: string, tok: string, id: number, backfill =
   if (!r.ok) return false;
   const a = await r.json();
   if (!RUN_TYPES.includes(a.sport_type ?? a.type)) return false;
+  if (!backfill) await autoDescribe(userId, tok, a).catch(() => {});
   await sb.from("strava_activities").upsert({
     id: a.id, user_id: userId, start_date: String(a.start_date_local).slice(0, 10), data: slim(a),
     backfill, deleted: false, processed: false, updated_at: new Date().toISOString(),
   });
   return true;
+}
+
+// Escreve a linha da Zone5 na descrição logo que a corrida chega, sem esperar que a pessoa abra a app.
+// O texto do treino e do objetivo vem já preparado pela app (state.strava.pre), para cada dia das próximas semanas.
+async function autoDescribe(userId: string, tok: string, a: Record<string, any>) {
+  if (String(a.description ?? "").includes("Zone5")) return;
+  const { data } = await sb.from("user_state").select("state").eq("user_id", userId).maybeSingle();
+  const sv = (data?.state as any)?.strava;
+  if (!sv?.writeback || !sv.pre?.d) return;
+  const day = String(a.start_date_local).slice(0, 10), p = sv.pre.d[day];
+  if (!p) return;
+  const pt = sv.pre.lang !== "en";
+  const km = (a.distance ?? 0) / 1000, sec = a.moving_time ?? a.elapsed_time ?? 0;
+  if (km < 0.5 || !sec) return;
+  const ps = Math.round(sec / km), pace = `${Math.floor(ps / 60)}:${String(ps % 60).padStart(2, "0")}`;
+  const kmTxt = (Math.round(km * 10) / 10).toFixed(1).replace(".", pt ? "," : ".");
+  const head = `Zone5 · ${p.t ?? (pt ? "Corrida livre" : "Free run")} · ${kmTxt} km ${pt ? "a" : "at"} ${pace}/km`;
+  const text = [head, p.g].filter(Boolean).join("\n").slice(0, 400);
+  const cur = String(a.description ?? "");
+  await fetch(`${API}/activities/${a.id}`, {
+    method: "PUT",
+    headers: { Authorization: `Bearer ${tok}`, "content-type": "application/json" },
+    body: JSON.stringify({ description: (cur ? cur + "\n\n" : "") + text }),
+  });
 }
 
 async function refreshShoes(userId: string, tok: string) {
