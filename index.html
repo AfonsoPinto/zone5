@@ -1900,7 +1900,7 @@ function evaluate(log,w,vdot,goal,opt){
 
 <script>
 /* ===================== Configuração (preenchida no deploy) ===================== */
-const APP_VER='202611301815';
+const APP_VER='202612010255';
 const CONFIG={
   SUPABASE_URL:'https://trnsidilnktcoeppnwhe.supabase.co',
   SUPABASE_ANON_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRybnNpZGlsbmt0Y29lcHBud2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzMzUxMDAsImV4cCI6MjEwOTkxMTEwMH0.cC964oQarxpfL_M-tW-F92UYV4dbbY9m9YMZTnn0GQk',
@@ -2360,10 +2360,11 @@ async function stravaCall(action,body){
   if(!r.ok)throw new Error('strava '+r.status);return r.json();
 }
 let SV={link:null,loaded:false,busy:false};
+const svOpt=k=>{const o=st.strava||{};return k==='writeback'?!!o.writeback:o[k]!==false;};
 async function stravaLoadLink(){
   if(!stravaOn())return;
   try{const {data}=await sb.from('strava_link').select('athlete_name,shoes,last_sync').eq('user_id',user.id).maybeSingle();SV.link=data||null;SV.loaded=true;}catch(e){SV.loaded=true;}
-  if(SV.link&&st?.profile){
+  if(SV.link&&st?.profile&&svOpt('shoes')){
     st.shoes=st.shoes||[];let ch=false;
     for(const s of SV.link.shoes||[]){let sh=st.shoes.find(x=>x.stravaId===s.id);
       if(!sh){sh={id:'sv'+String(s.id).replace(/\W/g,''),name:s.name,stravaId:s.id,base:0};st.shoes.push(sh);ch=true;}
@@ -2379,9 +2380,14 @@ async function stravaTick(force){
   const last=+(localStorage.getItem('zone5.svSync')||0);
   SV.busy=true;
   try{
-    if(force||Date.now()-last>10*60e3){try{await stravaCall('sync');localStorage.setItem('zone5.svSync',String(Date.now()));await stravaLoadLink();}catch(e){}}
-    await stravaPull();
-    if(tab==='ajustes'&&!$('#sheetBg').classList.contains('open'))render();
+    let err=false;
+    if(force||Date.now()-last>10*60e3){try{await stravaCall('sync');localStorage.setItem('zone5.svSync',String(Date.now()));await stravaLoadLink();}catch(e){err=true;}}
+    const added=await stravaPull();
+    st.strava={...(st.strava||{}),lastCheck:Date.now()};persist();
+    if(force){if(err)toast(L('Não foi possível falar com o Strava agora. Tenta daqui a pouco.','Couldn’t reach Strava right now. Try again shortly.'));
+      else if(!svOpt('runs'))toast(L('A importação de corridas está desligada','Run import is off'));
+      else if(!added)toast(L('Tudo em dia: não há corridas novas no Strava','All up to date: no new runs on Strava'));}
+    if((tab==='ajustes'||tab==='perfil')&&!$('#sheetBg').classList.contains('open'))render();
   }finally{SV.busy=false;}
 }
 function stravaBest(a){const m={'1K':1,'5K':5,'10K':10},b={};for(const x of a.best||[])if(m[x.n])b[m[x.n]]=x.t;return b;}
@@ -2393,9 +2399,10 @@ function stravaFast(a,w){
   if(!f.length)return null;const d=f.reduce((s,x)=>s+x.d,0),t=f.reduce((s,x)=>s+x.t,0);return Math.round(t/(d/1000));
 }
 async function stravaPull(){
+  if(!svOpt('runs'))return 0;
   let rows=[];
-  try{const {data}=await sb.from('strava_activities').select('id,start_date,data,backfill,deleted').eq('user_id',user.id).eq('processed',false).order('start_date').limit(200);rows=data||[];}catch(e){return;}
-  if(!rows.length)return;
+  try{const {data}=await sb.from('strava_activities').select('id,start_date,data,backfill,deleted').eq('user_id',user.id).eq('processed',false).order('start_date').limit(200);rows=data||[];}catch(e){return 0;}
+  if(!rows.length)return 0;
   const p0=st.plan.weeks[0].start;let added=0,fit=[];const done=[];
   for(const r of rows){
     const a=r.data||{},sid=Number(r.id);done.push(r.id);
@@ -2413,13 +2420,14 @@ async function stravaPull(){
     {const rt=decodePoly(a.poly);if(rt.length>5){const k=Math.max(1,Math.floor(rt.length/200));log.route=rt.filter((q,i)=>i%k===0||i===rt.length-1);}}
     const sh=(st.shoes||[]).find(x=>a.gear_id&&x.stravaId===a.gear_id);if(sh)log.shoe=sh.id;else if(st.shoeDefault&&!(st.shoes||[]).find(x=>x.id===st.shoeDefault)?.stravaId)log.shoe=st.shoeDefault;
     commitLog(log,w,true);added++;
-    if(st.strava?.writeback&&w)stravaDescribe(log,w);
+    if(svOpt('writeback')&&w)stravaDescribe(log,w);
   }
-  if(fit.length>=2){fit.sort((x,y)=>y.v-x.v);const v=Math.round(fit[1].v*10)/10;if(v>st.vdot+1)st.stravaFit={v,n:fit.length,d:fit[1].d};}
+  if(fit.length>=2&&svOpt('fit')){fit.sort((x,y)=>y.v-x.v);const v=Math.round(fit[1].v*10)/10;if(v>st.vdot+1)st.stravaFit={v,n:fit.length,d:fit[1].d};}
   persist();
   try{await sb.from('strava_activities').update({processed:true}).in('id',done);}catch(e){}
   render();
   if(added)toast(added===1?L('1 corrida importada do Strava','1 run imported from Strava'):L(`${added} corridas importadas do Strava`,`${added} runs imported from Strava`));
+  return added;
 }
 function decodePoly(str){const o=[];if(!str)return o;let i=0,lat=0,lng=0;while(i<str.length){for(const k of[0,1]){let b,sh=0,r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5;}while(b>=32&&i<str.length);const d=r&1?~(r>>1):r>>1;if(k)lng+=d;else lat+=d;}o.push([Math.round(lat)/1e5,Math.round(lng)/1e5]);}return o;}
 function stravaDescribe(log,w){
@@ -2464,8 +2472,16 @@ function stravaHtml(){
   if(!CONFIG.STRAVA_CLIENT_ID||mode!=='cloud')return'';
   const l=SV.link;
   return `<section class="card"><div class="row between"><h3>Strava</h3>${l?'<span class="pill st-done">'+L('Ligado','Connected')+'</span>':''}</div>
-  ${l?`<div class="small muted">${L('Conta','Account')}: <b>${esc(l.athlete_name||'')}</b>. ${L('As corridas novas entram sozinhas, associadas ao treino do dia.','New runs come in automatically, matched to the day’s workout.')}</div>
-    <label class="switch"><input type="checkbox" id="svWrite" ${st.strava?.writeback?'checked':''}><span>${L('Escrever o resultado na descrição da atividade no Strava','Add the result to the activity description on Strava')}</span></label>
+  ${l?`<div class="small muted">${L('Conta','Account')}: <b>${esc(l.athlete_name||'')}</b>${st.strava?.lastCheck?` · ${L('verificado','checked')} ${new Date(st.strava.lastCheck).toLocaleString(LANG==='pt'?'pt-PT':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:''}</div>
+    <div class="small" style="font-weight:700;margin-top:10px">${L('Do Strava para a Zone5','From Strava to Zone5')}</div>
+    ${[['runs',L('Importar corridas e associá-las ao treino do dia','Import runs and match them to the day’s workout')],['shoes',L('Importar sapatilhas e os seus km','Import shoes and their km')],['fit',L('Sugerir ritmos novos quando estás em melhor forma','Suggest new paces when you’re fitter')]].map(([k,t])=>`<label class="switch"><input type="checkbox" data-svo="${k}" ${svOpt(k)?'checked':''}><span>${t}</span></label>`).join('')}
+    <div class="small" style="font-weight:700;margin-top:10px">${L('Da Zone5 para o Strava','From Zone5 to Strava')}</div>
+    <label class="switch"><input type="checkbox" data-svo="writeback" ${svOpt('writeback')?'checked':''}><span>${L('Acrescentar à descrição o treino, o ritmo e o teu objetivo','Add the workout, pace and your goal to the description')}</span></label>
+    <details class="small muted" style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">${L('Como funciona','How it works')}</summary><ul style="margin:6px 0 0 18px;padding:0;line-height:1.5">
+      <li>${L('Quando gravas uma corrida, o Strava avisa a Zone5 logo a seguir. Ao abrires a app, já está associada ao treino do dia e avaliada.','When you record a run, Strava tells Zone5 straight away. When you open the app, it’s already matched to the day’s workout and assessed.')}</li>
+      <li>${L('Só entram corridas (estrada, trilho e passadeira). Ginásio, bicicleta e outras atividades ficam de fora.','Only runs come in (road, trail and treadmill). Gym, cycling and other activities stay out.')}</li>
+      <li>${L('Com a descrição ligada, a Zone5 acrescenta uma linha no fim, uma vez por atividade, sem apagar o que escreveste. Fotos e título não são alterados.','With the description on, Zone5 adds one line at the end, once per activity, without removing what you wrote. Photos and title aren’t changed.')}</li>
+      <li>${L('Se apagares uma corrida no Strava, sai também da Zone5. Ao desligar, as corridas já importadas ficam.','If you delete a run on Strava, it leaves Zone5 too. If you disconnect, runs already imported stay.')}</li></ul></details>
     <div class="btns"><button data-act="sv-sync">${L('Sincronizar agora','Sync now')}</button><button class="ghost" data-act="sv-off" style="color:var(--bad)">${L('Desligar','Disconnect')}</button></div>`
   :`<div class="small muted">${L('Liga o Strava e cada corrida entra sozinha na Zone5, já analisada. Também importa as tuas sapatilhas e os últimos 90 dias para acertar os ritmos.','Connect Strava and every run lands in Zone5 automatically, already analysed. It also imports your shoes and the last 90 days to tune your paces.')}</div>
     <button class="strava" data-act="sv-on">${L('Ligar ao Strava','Connect with Strava')}</button>`}</section>`;
@@ -3301,7 +3317,7 @@ function icsText(){
 }
 function bindAjustes(){
   $('#gcTime').onchange=e=>{st.gcal=st.gcal||{};st.gcal.time=e.target.value;persist();};
-  {const sw=$('#svWrite');if(sw)sw.onchange=()=>{st.strava={...(st.strava||{}),writeback:sw.checked};persist();};}
+  document.querySelectorAll('[data-svo]').forEach(i=>i.onchange=()=>{const k=i.dataset.svo;st.strava={...(st.strava||{}),[k]:i.checked};persist();if(k==='runs'&&i.checked)stravaTick(true);});
   {const rh=$('#rmHour');if(rh)rh.onchange=e=>{st.remind={...(st.remind||{}),hour:+e.target.value};persist();pushSync();toast(L('Hora guardada','Time saved'));};}
   {const rw=$('#rmWeekly');if(rw)rw.onchange=e=>{st.remind={...(st.remind||{}),weekly:e.target.checked};persist();pushSync();};}
   document.querySelectorAll('[data-rmt]').forEach(x=>x.onchange=e=>{st.remind={...(st.remind||{}),types:{...(st.remind?.types||{}),[x.dataset.rmt]:e.target.checked}};persist();pushSync();});
