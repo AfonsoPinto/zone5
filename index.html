@@ -283,6 +283,14 @@ nav.tabs a[aria-current="page"]{color:var(--bg);background:var(--ink)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:110px;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-size:14px;font-weight:600;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
 .toast.show{opacity:1}
 .split{display:flex;align-items:flex-end;gap:3px;height:56px}
+.spw{margin-top:14px}.spl{position:relative;margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.spr{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1}.spk{width:20px;color:var(--muted);text-align:right}.spp{width:36px;font-weight:700}
+.spb{flex:1;height:14px;background:rgba(255,255,255,.04);border-radius:7px;overflow:hidden}.spb i{display:block;height:100%;border-radius:7px;transform-origin:left;animation:spgrow .6s cubic-bezier(.2,.8,.2,1) both}
+.spb i.f{background:linear-gradient(90deg,var(--accent),#ff9a62)}.spb i.m{background:linear-gradient(90deg,#2fb98a,var(--good))}.spb i.s{background:linear-gradient(90deg,#3a6fd8,var(--zM))}
+.spr.best .spp{color:var(--accent)}.sph{width:36px;text-align:right;color:#ff7a8a;font-size:12px}
+.spavg{position:absolute;top:-4px;bottom:-4px;width:0;border-left:1.5px dashed rgba(255,255,255,.35);pointer-events:none}
+.sptags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.sptags .tag{font-size:12px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--ink)}
+@keyframes spgrow{from{transform:scaleX(0)}}@media (prefers-reduced-motion:reduce){.spb i{animation:none}}
 .split div{flex:1;background:var(--zM);border-radius:4px 4px 0 0;min-width:4px}
 .rank{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .rank:last-child{border-bottom:none}
@@ -1907,7 +1915,7 @@ function evaluate(log,w,vdot,goal,opt){
 
 <script>
 /* ===================== Configuração (preenchida no deploy) ===================== */
-const APP_VER='202612022256';
+const APP_VER='202612022257';
 const CONFIG={
   SUPABASE_URL:'https://trnsidilnktcoeppnwhe.supabase.co',
   SUPABASE_ANON_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRybnNpZGlsbmt0Y29lcHBud2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzMzUxMDAsImV4cCI6MjEwOTkxMTEwMH0.cC964oQarxpfL_M-tW-F92UYV4dbbY9m9YMZTnn0GQk',
@@ -2432,7 +2440,7 @@ async function stravaPull(){
     let w=allW().find(x=>x.date===r.start_date&&x.type!=='F'&&!logFor(x)&&!st.skipped?.includes(x.id))||allW().find(x=>x.date===r.start_date&&x.type!=='F'&&!logFor(x));
     if(w&&st.skipped?.includes(w.id))st.skipped=st.skipped.filter(x=>x!==w.id);
     const log={date:r.start_date,dist:Math.round(dist*100)/100,time,avgHr:a.average_heartrate?Math.round(a.average_heartrate):null,
-      splits:(a.splits||[]).filter(s=>s.d>=950).map(s=>Math.round(s.t*1000/s.d)),fast:stravaFast(a,w),best:stravaBest(a),
+      splits:(a.splits||[]).filter(s=>s.d>=950).map(s=>Math.round(s.t*1000/s.d)),splitHr:(a.splits||[]).filter(s=>s.d>=950).map(s=>s.hr?Math.round(s.hr):null),fast:stravaFast(a,w),best:stravaBest(a),
       source:'strava',stravaId:sid,stravaName:a.name||'',rpe:a.perceived_exertion?Math.round(a.perceived_exertion):null,elev:a.total_elevation_gain||0};
     {const rt=decodePoly(a.poly);if(rt.length>5){const k=Math.max(1,Math.floor(rt.length/200));log.route=rt.filter((q,i)=>i%k===0||i===rt.length-1);}}
     const sh=(st.shoes||[]).find(x=>a.gear_id&&x.stravaId===a.gear_id);if(sh)log.shoe=sh.id;else if(st.shoeDefault&&!(st.shoes||[]).find(x=>x.id===st.shoeDefault)?.stravaId)log.shoe=st.shoeDefault;
@@ -2991,7 +2999,7 @@ function closeRouteMap(fromPop){
   el.remove();document.body.classList.remove('rmv-open');if(!fromPop&&history.state?.rmv)history.back();
 }
 function openLogDetail(i){const l=st.logs[i];if(!l)return;const w=l.wid?allW().find(x=>x.id===l.wid):null;
-  openSheet(`<div class="row between"><span class="eyebrow">${DOW[dow(l.date)]} ${fmtDate(l.date)}${l.source==='gpx'?' · GPX':l.source==='strava'?' · Strava':''}</span><button class="link" data-act="close">${L('Fechar','Close')}</button></div><h2>${esc(l.extra?L('Corrida extra','Extra run'):tr(w?.title||(l.dist>0?L('Corrida','Run'):L('Treino','Workout'))))}</h2>${l.dist>0?`<div class="metrics"><div class="metric"><b>${nf(Math.round(l.dist*100)/100)}</b><span>km</span></div><div class="metric"><b>${fmtTime(l.time)}</b><span>${L('tempo','time')}</span></div><div class="metric"><b>${fmtPace(l.time/l.dist)}</b><span>${L('ritmo médio','avg pace')}</span></div></div>`:''}${l.route?.length>5?`<div class="rmapw">${routeMapHtml(l.route)}</div>`:''}${logSummary(l,l.dist>0,true)}${l.splits&&l.splits.length>1?splitsHtml(l.splits):''}${aiOn()||l.ai?`<div class="card aicard" style="gap:8px"><b>✨ ${L('Comentário do treinador IA','AI coach comment')}</b><div id="aiLog" class="small">${l.ai?aiFmt(l.ai):L('O que correu bem neste treino e o que ajustar no próximo.','What went well in this workout and what to adjust next time.')}</div>${aiOn()?`<button class="${l.ai?'ghost':''}" data-act="ai-log" data-v="${i}">${l.ai?L('Pedir outro comentário','Ask again'):L('Pedir comentário','Ask for a comment')}</button>`:''}</div>`:''}${logActs(l)}`);}
+  openSheet(`<div class="row between"><span class="eyebrow">${DOW[dow(l.date)]} ${fmtDate(l.date)}${l.source==='gpx'?' · GPX':l.source==='strava'?' · Strava':''}</span><button class="link" data-act="close">${L('Fechar','Close')}</button></div><h2>${esc(l.extra?L('Corrida extra','Extra run'):tr(w?.title||(l.dist>0?L('Corrida','Run'):L('Treino','Workout'))))}</h2>${l.dist>0?`<div class="metrics"><div class="metric"><b>${nf(Math.round(l.dist*100)/100)}</b><span>km</span></div><div class="metric"><b>${fmtTime(l.time)}</b><span>${L('tempo','time')}</span></div><div class="metric"><b>${fmtPace(l.time/l.dist)}</b><span>${L('ritmo médio','avg pace')}</span></div></div>`:''}${l.route?.length>5?`<div class="rmapw">${routeMapHtml(l.route)}</div>`:''}${logSummary(l,l.dist>0,true)}${l.splits&&l.splits.length>1?splitsHtml(l.splits,l.splitHr):''}${aiOn()||l.ai?`<div class="card aicard" style="gap:8px"><b>✨ ${L('Comentário do treinador IA','AI coach comment')}</b><div id="aiLog" class="small">${l.ai?aiFmt(l.ai):L('O que correu bem neste treino e o que ajustar no próximo.','What went well in this workout and what to adjust next time.')}</div>${aiOn()?`<button class="${l.ai?'ghost':''}" data-act="ai-log" data-v="${i}">${l.ai?L('Pedir outro comentário','Ask again'):L('Pedir comentário','Ask for a comment')}</button>`:''}</div>`:''}${logActs(l)}`);}
 function progHtml2(){
   const p=st.profile,g={km:gKm(),label:p.goalType==='hyrox'?'5 km':gLabel()};
   const H=st.vdotHist.slice(-20);
@@ -3023,9 +3031,22 @@ function progHtml2(){
   ${recordsHtml()}
   <section class="card"><div class="row between"><h3>Previsão para ${g.label}</h3><span class="num">${fmtTime(predict(st.vdot,g.km*1000))}</span></div>${chart}<div class="small muted">Atualiza quando registas uma prova ou um teste, ou quando duas sessões de qualidade seguidas ficam acima ou abaixo do alvo.</div></section>
   <section class="card"><h3>Quilómetros por semana</h3>${bars||'<div class="small muted">Ainda sem semanas concluídas.</div>'}</section>
-  <section class="card"><h3>Histórico</h3>${logs.length?logs.map(l=>{const w=allW().find(x=>x.id===l.wid)||allW().find(x=>x.date===l.date);return `<div class="hitem"><div class="row between"><b>${l.extra?'Corrida extra':esc(w?w.title:'Treino')}</b><span class="small muted">${fmtDate(l.date)}${l.source==='gpx'?' · GPX':l.source==='gps'?' · GPS':''}</span></div>${logSummary(l)}${l.splits&&l.splits.length>1?splitsHtml(l.splits):''}</div>`;}).join('<hr style="border:none;border-top:1px solid var(--line);width:100%">'):'<div class="small muted">Ainda não registaste treinos. Depois de cada corrida, exporta o GPX no Strava ou regista à mão.</div>'}</section>`;
+  <section class="card"><h3>Histórico</h3>${logs.length?logs.map(l=>{const w=allW().find(x=>x.id===l.wid)||allW().find(x=>x.date===l.date);return `<div class="hitem"><div class="row between"><b>${l.extra?'Corrida extra':esc(w?w.title:'Treino')}</b><span class="small muted">${fmtDate(l.date)}${l.source==='gpx'?' · GPX':l.source==='gps'?' · GPS':''}</span></div>${logSummary(l)}${l.splits&&l.splits.length>1?splitsHtml(l.splits,l.splitHr):''}</div>`;}).join('<hr style="border:none;border-top:1px solid var(--line);width:100%">'):'<div class="small muted">Ainda não registaste treinos. Depois de cada corrida, exporta o GPX no Strava ou regista à mão.</div>'}</section>`;
 }
-function splitsHtml(sp){const mx=Math.max(...sp),mn=Math.min(...sp);return `<div class="tiny muted" style="margin-top:6px">Parciais por km</div><div class="split" aria-label="Parciais: ${sp.map(fmtPace).join(', ')}">${sp.map(s=>`<div title="${fmtPace(s)}" style="height:${20+80*(mx-s)/Math.max(mx-mn,1)}%"></div>`).join('')}</div><div class="tiny muted num">mais rápido ${fmtPace(mn)} · mais lento ${fmtPace(mx)}</div>`;}
+function splitsHtml(sp,hr){
+  if(!sp||sp.length<2)return'';
+  const mx=Math.max(...sp),mn=Math.min(...sp),avg=sp.reduce((a,b)=>a+b,0)/sp.length,rg=Math.max(mx-mn,1);
+  const fi=sp.indexOf(mn),si=sp.indexOf(mx),hasHr=Array.isArray(hr)&&hr.some(Boolean);
+  const h=Math.floor(sp.length/2),a1=sp.slice(0,h).reduce((a,b)=>a+b,0)/h,a2=sp.slice(sp.length-h).reduce((a,b)=>a+b,0)/h,dd=Math.round(a1-a2);
+  const var_=Math.round(mx-mn);
+  const cons=var_<=15?L('ritmo muito constante','very even pacing'):var_<=30?L('ritmo constante','steady pacing'):L('ritmo irregular','uneven pacing');
+  const half=sp.length>=4?(dd>=3?L(`2.ª metade ${dd} s/km mais rápida 👏`,`2nd half ${dd} s/km faster 👏`):dd<=-8?L(`2.ª metade ${-dd} s/km mais lenta`,`2nd half ${-dd} s/km slower`):L('metades equilibradas','even halves')):'';
+  const rows=sp.map((v,k)=>{const w=38+62*(mx-v)/rg,c=v<avg-4?'f':v>avg+4?'s':'m';
+    return `<div class="spr${k===fi?' best':''}"><span class="spk num">${k+1}</span><span class="spp num">${fmtPace(v)}</span><span class="spb"><i class="${c}" style="width:${w.toFixed(1)}%"></i></span>${hasHr?`<span class="sph num">${hr[k]?Math.round(hr[k]):''}</span>`:''}</div>`;}).join('');
+  return `<div class="spw"><div class="row between" style="align-items:baseline"><b class="small">${L('Parciais por km','Splits per km')}</b><span class="tiny muted">${L('média','avg')} <b class="num">${fmtPace(avg)}</b>${hasHr?' · ❤️ bpm':''}</span></div>
+  <div class="spl" aria-label="${L('Parciais','Splits')}: ${sp.map(fmtPace).join(', ')}">${rows}<div class="spavg" style="left:calc(72px + (100% - ${hasHr?116:72}px) * ${((38+62*(mx-avg)/rg)/100).toFixed(3)})"></div></div>
+  <div class="sptags"><span class="tag">⚡ km ${fi+1} · ${fmtPace(mn)}</span><span class="tag">🐢 km ${si+1} · ${fmtPace(mx)}</span><span class="tag">${cons} (±${Math.round(var_/2)} s)</span>${half?`<span class="tag">${half}</span>`:''}</div></div>`;
+}
 
 function perfilHtml(){
   const p=st.profile,r=records2(),b=p.body||{},nm=mode==='cloud'||p.nick?myName():'';
@@ -3453,7 +3474,7 @@ function renderLog(){
   if(draft.mode==='gpx'){
     if(!draft.gpx)body=`<label class="drop" for="gpxIn"><b>Escolher ficheiro .gpx ou .fit</b><span class="small muted">Do relógio (Garmin Connect, Coros, Suunto…): exporta o ficheiro original (.fit ou .zip). Do Strava: no site, menu "…" e "Exportar GPX". No iPhone, guarda-o em Ficheiros e escolhe-o aqui.</span><input type="file" id="gpxIn" accept=".gpx,.fit,.zip,application/gpx+xml,application/xml,text/xml,application/octet-stream,application/zip"></label><div class="small" id="gpxErr" style="color:var(--bad)"></div>`;
     else{const a=draft.gpx;body=`<div class="stats"><div class="stat"><span class="v">${nf(Math.round(a.dist*100)/100)}</span><span class="l">km</span></div><div class="stat"><span class="v">${fmtTime(a.moving||a.elapsed)}</span><span class="l">tempo em movimento</span></div><div class="stat"><span class="v">${fmtPace((a.moving||a.elapsed)/a.dist)}</span><span class="l">ritmo médio</span></div></div>
-      <div class="small muted">${fmtDate(a.date)}${a.avgHr?` · FC média ${a.avgHr} bpm`:''}${a.fast?` · partes rápidas ${fmtPace(a.fast)}/km`:''}</div>${a.splits.length>1?splitsHtml(a.splits):''}${a.src==='gps'?'<div class="tiny muted">Gravado com o GPS do telemóvel.</div>':'<button class="link" data-act="gpx-clear">Escolher outro ficheiro</button>'}`;}
+      <div class="small muted">${fmtDate(a.date)}${a.avgHr?` · FC média ${a.avgHr} bpm`:''}${a.fast?` · partes rápidas ${fmtPace(a.fast)}/km`:''}</div>${a.splits.length>1?splitsHtml(a.splits,a.splitHr):''}${a.src==='gps'?'<div class="tiny muted">Gravado com o GPS do telemóvel.</div>':'<button class="link" data-act="gpx-clear">Escolher outro ficheiro</button>'}`;}
   }else{
     body=`<div class="grid2"><label for="mDist">Distância (km)<input id="mDist" inputmode="decimal" value="${draft.pre?nf(Math.round(draft.pre.dist*100)/100):w?nf(w.km):''}"></label></div><label>Tempo${timePick('mTime',draft.pre?draft.pre.time:w?Math.round(w.km*(target(pz(),'E')||360)):1800,true)}</label>
     <label for="mDate">Data<input type="date" id="mDate" value="${draft.date}" max="${TODAY}"></label>

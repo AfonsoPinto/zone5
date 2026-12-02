@@ -91,11 +91,14 @@ As datas têm de vir de "missed" ou "upcoming" ("to" pode ser qualquer dia das p
   }[kind];
   const system = base + "\n" + task;
 
-  const models = [...new Set([Deno.env.get("GEMINI_MODEL"), "gemini-flash-latest", "gemini-flash-lite-latest"].filter(Boolean) as string[])];
+  // pedidos curtos (comentário a um treino, mudar de dia) vão para o modelo mais rápido e quase sem "pensar"
+  const fast = kind === "workout" || kind === "reschedule";
+  const env = Deno.env.get("GEMINI_MODEL");
+  const models = [...new Set((fast ? ["gemini-flash-lite-latest", "gemini-flash-latest", env] : ["gemini-flash-latest", env, "gemini-flash-lite-latest"]).filter(Boolean) as string[])];
   const payload = (thinking: boolean) => JSON.stringify({
     systemInstruction: { parts: [{ text: system }] },
     contents: [{ role: "user", parts: [{ text: ctxStr }] }],
-    generationConfig: { temperature: 0.6, maxOutputTokens: 4096, ...(thinking ? { thinkingConfig: { thinkingLevel: "low" } } : {}) },
+    generationConfig: { temperature: 0.6, maxOutputTokens: fast ? 900 : 3000, ...(thinking ? { thinkingConfig: { thinkingLevel: "minimal" } } : {}) },
   });
   // tenta os modelos por ordem; se estiver ocupado (5xx) tenta de novo; guarda os erros todos para diagnóstico
   let up: Response | null = null;
@@ -104,11 +107,14 @@ As datas têm de vir de "missed" ou "upcoming" ("to" pode ser qualquer dia das p
     think: for (const thinking of [true, false]) {
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
+          // se o modelo não começar a responder a tempo, passa ao seguinte
+          const ac = new AbortController(), to = setTimeout(() => ac.abort(), fast ? 15000 : 30000);
           const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:streamGenerateContent?alt=sse`, {
             method: "POST",
             headers: { "content-type": "application/json", "x-goog-api-key": key.trim() },
             body: payload(thinking),
-          });
+            signal: ac.signal,
+          }).finally(() => clearTimeout(to));
           if (r.ok && r.body) { up = r; break outer; }
           const t = (await r.text()).replace(/\s+/g, " ");
           errs.push(`${m}${thinking ? "" : " (sem thinking)"}: ${r.status} ${t.slice(0, 140)}`);
@@ -116,7 +122,7 @@ As datas têm de vir de "missed" ou "upcoming" ("to" pode ser qualquer dia das p
           if (r.status >= 500 && attempt === 0) { await new Promise((ok) => setTimeout(ok, 1200)); continue; }
           if (r.status === 400 && thinking) continue think;
           continue outer;
-        } catch (e) { errs.push(`${m}: ${String(e).slice(0, 120)}`); continue outer; }
+        } catch (e) { errs.push(`${m}: ${/abort/i.test(String(e)) ? "sem resposta a tempo" : String(e).slice(0, 120)}`); continue outer; }
       }
       continue outer;
     }
@@ -135,8 +141,10 @@ As datas têm de vir de "missed" ou "upcoming" ("to" pode ser qualquer dia das p
   const stream = new ReadableStream({
     async start(ctrl) {
       let buf = "";
+      const end = Date.now() + 100000; // nunca passar o limite de tempo do Supabase (dava "http 546")
       try {
         while (true) {
+          if (Date.now() > end) { reader.cancel().catch(() => {}); break; }
           const { value, done } = await reader.read();
           if (done) break;
           buf += dec.decode(value, { stream: true });
