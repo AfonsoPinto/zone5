@@ -1900,7 +1900,7 @@ function evaluate(log,w,vdot,goal,opt){
 
 <script>
 /* ===================== Configuração (preenchida no deploy) ===================== */
-const APP_VER='202612022016';
+const APP_VER='202612022028';
 const CONFIG={
   SUPABASE_URL:'https://trnsidilnktcoeppnwhe.supabase.co',
   SUPABASE_ANON_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRybnNpZGlsbmt0Y29lcHBud2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzMzUxMDAsImV4cCI6MjEwOTkxMTEwMH0.cC964oQarxpfL_M-tW-F92UYV4dbbY9m9YMZTnn0GQk',
@@ -2916,7 +2916,7 @@ function progHistHtml(logs){
     out+=`<button class="hrow" data-act="log-detail" data-v="${i}"><span class="hic k-${k}">${KIC[k]}</span><span class="hmid"><b>${esc(l.extra?L('Corrida extra','Extra run'):tr(w?.title||(l.dist>0?L('Corrida','Run'):L('Treino','Workout'))))}</b><span class="small muted num">${DOW[dow(l.date)]} ${fmtDate(l.date)} · ${line}</span></span>${!l.photo&&l.route?.length>5?`<span class="hth">${routeMapHtml(l.route,{w:120,h:120,pad:14,sw:6,noTiles:true,attr:false})}</span>`:''}${l.photo?`<span class="hth"><img data-ph="${l.photo}" alt=""></span>`:`<span class="chev">›</span>`}</button>`;}
   return `<section class="card"><div class="row between"><h3>${L('Histórico','History')}</h3><span class="small muted">${xs.length} ${L('treinos','workouts')}</span></div><div class="hlist">${out}</div>${xs.length>histN?`<button class="ghost" data-act="hist-more">${L('Ver mais','Load more')}</button>`:''}</section>`;
 }
-// mapa do percurso: mosaicos CARTO (OpenStreetMap, grátis) + traço do percurso em SVG
+// mapa do percurso: mosaicos do OpenStreetMap (grátis, sem chave), escurecidos com filtro SVG + traço do percurso em SVG
 function routeMapHtml(rt,opt={}){
   if(!rt||rt.length<6)return'';
   const W=opt.w||600,H=opt.h||320,pad=opt.pad??36,T=256;
@@ -2925,10 +2925,10 @@ function routeMapHtml(rt,opt={}){
   const P=rt.map(q=>prj(q[0],q[1],z)),xs=P.map(q=>q[0]),ys=P.map(q=>q[1]);
   const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,x0=cx-W/2,y0=cy-H/2,n=2**z;
   let tiles='';
-  if(!opt.noTiles)for(let tx=Math.floor(x0/T);tx<=Math.floor((x0+W)/T);tx++)for(let ty=Math.floor(y0/T);ty<=Math.floor((y0+H)/T);ty++){if(ty<0||ty>=n)continue;const sx=((tx%n)+n)%n;tiles+=`<image href="https://${'abcd'[(sx+ty)%4]}.basemaps.cartocdn.com/dark_all/${z}/${sx}/${ty}@2x.png" x="${(tx*T-x0).toFixed(1)}" y="${(ty*T-y0).toFixed(1)}" width="${T}" height="${T}" onerror="this.remove()"/>`;}
+  if(!opt.noTiles)for(let tx=Math.floor(x0/T);tx<=Math.floor((x0+W)/T);tx++)for(let ty=Math.floor(y0/T);ty<=Math.floor((y0+H)/T);ty++){if(ty<0||ty>=n)continue;const sx=((tx%n)+n)%n;tiles+=`<image href="https://tile.openstreetmap.org/${z}/${sx}/${ty}.png" x="${(tx*T-x0).toFixed(1)}" y="${(ty*T-y0).toFixed(1)}" width="${T}" height="${T}" onerror="this.remove()"/>`;}
   const d=P.map((q,i)=>`${i?'L':'M'}${(q[0]-x0).toFixed(1)} ${(q[1]-y0).toFixed(1)}`).join('');
   const [sx,sy]=[P[0][0]-x0,P[0][1]-y0],[ex,ey]=[P[P.length-1][0]-x0,P[P.length-1][1]-y0],sw=opt.sw||5;
-  return `<svg class="rmap${opt.cls?' '+opt.cls:''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${L('Mapa do percurso','Route map')}"><rect width="${W}" height="${H}" fill="#11151f"/>${tiles}<path d="${d}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="${sw+4}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="${sw+2}" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${sw+2}" fill="var(--good)" stroke="#000" stroke-width="2"/></svg>${opt.attr===false?'':`<div class="tiny muted" style="text-align:right;margin-top:2px">© OpenStreetMap · © CARTO</div>`}`;
+  return `<svg class="rmap${opt.cls?' '+opt.cls:''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${L('Mapa do percurso','Route map')}"><defs><filter id="rmdark" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0"/><feColorMatrix type="hueRotate" values="180"/><feComponentTransfer><feFuncR type="linear" slope=".75" intercept=".04"/><feFuncG type="linear" slope=".75" intercept=".05"/><feFuncB type="linear" slope=".8" intercept=".08"/></feComponentTransfer></filter></defs><rect width="${W}" height="${H}" fill="#11151f"/><g filter="url(#rmdark)">${tiles}</g><path d="${d}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="${sw+4}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="${sw+2}" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${sw+2}" fill="var(--good)" stroke="#000" stroke-width="2"/></svg>${opt.attr===false?'':`<div class="tiny muted" style="text-align:right;margin-top:2px">© OpenStreetMap contributors</div>`}`;
 }
 function openLogDetail(i){const l=st.logs[i];if(!l)return;const w=l.wid?allW().find(x=>x.id===l.wid):null;
   openSheet(`<div class="row between"><span class="eyebrow">${DOW[dow(l.date)]} ${fmtDate(l.date)}${l.source==='gpx'?' · GPX':l.source==='strava'?' · Strava':''}</span><button class="link" data-act="close">${L('Fechar','Close')}</button></div><h2>${esc(l.extra?L('Corrida extra','Extra run'):tr(w?.title||(l.dist>0?L('Corrida','Run'):L('Treino','Workout'))))}</h2>${l.dist>0?`<div class="metrics"><div class="metric"><b>${nf(Math.round(l.dist*100)/100)}</b><span>km</span></div><div class="metric"><b>${fmtTime(l.time)}</b><span>${L('tempo','time')}</span></div><div class="metric"><b>${fmtPace(l.time/l.dist)}</b><span>${L('ritmo médio','avg pace')}</span></div></div>`:''}${l.route?.length>5?`<div class="rmapw">${routeMapHtml(l.route)}</div>`:''}${logSummary(l,l.dist>0,true)}${l.splits&&l.splits.length>1?splitsHtml(l.splits):''}${aiOn()||l.ai?`<div class="card aicard" style="gap:8px"><b>✨ ${L('Comentário do treinador IA','AI coach comment')}</b><div id="aiLog" class="small">${l.ai?aiFmt(l.ai):L('O que correu bem neste treino e o que ajustar no próximo.','What went well in this workout and what to adjust next time.')}</div>${aiOn()?`<button class="${l.ai?'ghost':''}" data-act="ai-log" data-v="${i}">${l.ai?L('Pedir outro comentário','Ask again'):L('Pedir comentário','Ask for a comment')}</button>`:''}</div>`:''}${logActs(l)}`);}
@@ -2994,7 +2994,7 @@ function perfilHtml(){
     ${b.age||wNow||b.sex?`<div class="kv"><div><b>${sexT?esc(sexT.split(' ')[0]):'–'}</b><span>${L('sexo','sex')}</span></div><div><b>${b.age||'–'}</b><span>${L('anos','years')}</span></div><div><b>${b.h||'–'}</b><span>cm</span></div><div><b>${wNow?nf(wNow):'–'}</b><span>kg</span></div></div>`:`<div class="small muted">${L('Acrescenta idade, altura e peso para eu afinar melhor os treinos (por exemplo, menos impacto quando faz sentido).','Add your age, height and weight so I can fine-tune your training (e.g. less impact when it makes sense).')}</div>`}
     <div class="tiny muted">${L('Só usado para ajustar o plano. Ninguém mais vê.','Only used to tailor your plan. Nobody else sees it.')}</div></section>
   ${showRun?`<section class="card"><div class="row between"><h3>${L('Forma atual','Current fitness')}</h3><span class="small muted">${L('índice','index')} <b class="num">${nf(st.vdot.toFixed(1))}</b></span></div><div class="kv kv2">${preds}</div><div class="tiny muted">${L('Tempos que conseguirias hoje, com o treino específico para cada distância.','Times you could run today, with specific training for each distance.')}</div></section>`:''}
-  ${mode==='cloud'?`<section class="card"><h3>${L('Comunidade','Community')}</h3><label class="switch"><input type="checkbox" data-act="${st.feedOff?'feed-on':'feed-off'}" ${st.feedOff?'':'checked'}> ${L('Mostrar os meus treinos no feed','Show my workouts in the feed')}</label><div class="tiny muted">${L('Toda a gente na Zone5 vê os teus treinos (distância, tempo, ritmo) e as fotografias que marcares como públicas. O teu nome e a fotografia de perfil também aparecem.','Everyone on Zone5 sees your workouts (distance, time, pace) and photos you mark as public. Your name and profile photo show too.')}</div></section>`:''}
+  ${mode==='cloud'?`<section class="card"><h3>${L('Comunidade','Community')}</h3><label class="switch"><input type="checkbox" data-act="${st.feedOff?'feed-on':'feed-off'}" ${st.feedOff?'':'checked'}> ${L('Mostrar os meus treinos no feed','Show my workouts in the feed')}</label>${st.feedOff?'':`<label class="switch"><input type="checkbox" data-act="feed-map" ${st.feedMap===false?'':'checked'}> ${L('Mostrar o mapa do percurso','Show the route map')}</label>`}<div class="tiny muted">${L('Toda a gente na Zone5 vê os teus treinos (distância, tempo, ritmo) e as fotografias que marcares como públicas. O teu nome e a fotografia de perfil também aparecem.','Everyone on Zone5 sees your workouts (distance, time, pace) and photos you mark as public. Your name and profile photo show too.')} ${L('No mapa, os primeiros e os últimos 300 m ficam escondidos, para não se ver onde começas e acabas.','On the map, the first and last 300 m are hidden so nobody sees where you start and finish.')}</div></section>`:''}
   ${gameHtml(false)}
   ${badgesHtml()}
   ${showRun?`<section class="card"><div class="row between"><h3>${L('Sapatilhas','Shoes')}</h3><button class="mini" style="flex:none" data-act="me-shoes">${ico('gear')}${L('Gerir','Manage')}</button></div>${shoes.length?shoes.map(x=>`<div class="row between"><span>👟 ${esc(x.name)}</span><span class="small muted num">${nf(Math.round(typeof shoeKm==='function'?shoeKm(x):0))} km</span></div>`).join(''):`<div class="small muted">${L('Ainda sem sapatilhas registadas.','No shoes added yet.')}</div>`}</section>`:''}
@@ -3979,6 +3979,7 @@ document.addEventListener('click',e=>{
   else if(a==='logout'){if(mode==='cloud'&&sb){sb.auth.signOut();}else{try{localStorage.removeItem('zone5.mode');}catch(e){}mode=null;st=null;authMode='up';render();}}
   else if(a==='g-reload'){grp.loaded=false;grp.feed=[];render();}
   else if(a==='g-more'){b.disabled=true;loadGroup(true);}
+  else if(a==='feed-map'){st.feedMap=st.feedMap===false;persist();syncFeed();grp.loaded=false;render();}
   else if(a==='feed-on'||a==='feed-off'){st.feedOff=a==='feed-off';if(st.feedOff){(st.feedDel=st.feedDel||[]).push(...st.logs.filter(l=>l.aid).map(l=>l.aid));st.logs.forEach(l=>{delete l.aidK;});}persist();lastPub='';pushPublic();syncFeed();grp.loaded=false;render();toast(st.feedOff?L('Os teus treinos deixaram de aparecer no feed','Your workouts are now hidden from the feed'):L('Os teus treinos aparecem no feed','Your workouts now show in the feed'));}
   else if(a==='gc-now')gcalSync(true);
   else if(a==='reset-yes'){st=null;try{localStorage.removeItem(lsKey());}catch(_){}if(mode==='cloud')sb.from('user_state').delete().eq('user_id',user.id).then(()=>{});closeSheet();ob=null;render();}
@@ -4088,15 +4089,26 @@ function actRow(l){
   const pr=l.prs?.length?l.prs.map(p=>`${tr(p.n)} ${fmtKg(p.kg)} kg × ${p.reps}`).join(' · ').slice(0,200):null;
   const r={id:l.aid,user_id:user.id,date:l.date,kind,title,line:line||null,pr};
   if(!noFeedPhoto)r.photo=l.photo&&l.phVis==='a'&&st.phUp?.[l.photo]==='a'?phPath(l.photo,'a'):null;
+  if(!noFeedRoute)r.route=st.feedMap===false?null:routeShare(l.route);
   return r;
 }
-let noFeedPhoto=false;
+let noFeedPhoto=false,noFeedRoute=false;
+// percurso para o feed: sem os primeiros e últimos 300 m (não mostra onde moras) e com no máximo 80 pontos
+function routeShare(rt){
+  if(!rt||rt.length<8)return null;
+  const hv=(a,b)=>{const R=6371e3,r=Math.PI/180,dla=(b[0]-a[0])*r,dlo=(b[1]-a[1])*r;const h=Math.sin(dla/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dlo/2)**2;return 2*R*Math.asin(Math.sqrt(h));};
+  const s0=rt[0],e0=rt[rt.length-1];
+  const keep=rt.filter(q=>hv(q,s0)>300&&hv(q,e0)>300);
+  if(keep.length<6)return null;
+  const k=Math.max(1,Math.ceil(keep.length/80));
+  return keep.filter((q,i)=>i%k===0||i===keep.length-1).map(q=>[Math.round(q[0]*1e5)/1e5,Math.round(q[1]*1e5)/1e5]);
+}
 async function syncFeed(){
   if(mode!=='cloud'||feedOff||feedBusy||!st?.logs)return;feedBusy=true;
   try{
     const since=addDays(TODAY,-21),rows=[];
-    if(!st.feedOff)for(const l of st.logs){if(l.date<since||(!l.wid&&!(l.dist>0)))continue;if(!l.aid){l.aid=uuid();}const r=actRow(l);const k=JSON.stringify([r.date,r.title,r.line,r.pr,r.photo||null]);if(l.aidK===k)continue;rows.push([l,r,k]);}
-    if(rows.length){let {error}=await sb.from('activities').upsert(rows.map(x=>x[1]));if(error&&!noFeedPhoto&&/photo/i.test(error.message||'')){noFeedPhoto=true;rows.forEach(x=>delete x[1].photo);({error}=await sb.from('activities').upsert(rows.map(x=>x[1])));}if(error){if(/relation|does not exist|schema cache/i.test(error.message||''))feedOff=true;}else rows.forEach(([l,,k])=>l.aidK=k);}
+    if(!st.feedOff)for(const l of st.logs){if(l.date<since||(!l.wid&&!(l.dist>0)))continue;if(!l.aid){l.aid=uuid();}const r=actRow(l);const k=JSON.stringify([r.date,r.title,r.line,r.pr,r.photo||null,r.route?r.route.length+':'+r.route[0]:null]);if(l.aidK===k)continue;rows.push([l,r,k]);}
+    if(rows.length){let {error}=await sb.from('activities').upsert(rows.map(x=>x[1]));if(error&&!noFeedRoute&&/route/i.test(error.message||'')){noFeedRoute=true;rows.forEach(x=>delete x[1].route);({error}=await sb.from('activities').upsert(rows.map(x=>x[1])));}if(error&&!noFeedPhoto&&/photo/i.test(error.message||'')){noFeedPhoto=true;rows.forEach(x=>delete x[1].photo);({error}=await sb.from('activities').upsert(rows.map(x=>x[1])));}if(error){if(/relation|does not exist|schema cache/i.test(error.message||''))feedOff=true;}else rows.forEach(([l,,k])=>l.aidK=k);}
     const gone=(st.feedDel||[]);if(gone.length){await sb.from('activities').delete().in('id',gone);st.feedDel=[];}
   }catch(e){}feedBusy=false;
 }
@@ -4104,7 +4116,7 @@ async function loadFeed(more){
   if(feedOff){grp.feed=[];return;}
   const off=more?grp.feed.length:0,N=25;
   const q=c=>sb.from('activities').select(c).gte('date',addDays(TODAY,-30)).order('created_at',{ascending:false}).range(off,off+N-1);
-  let {data,error}=await q('id,user_id,date,kind,title,line,pr,photo,created_at');if(error&&/photo/i.test(error.message||''))({data,error}=await q('id,user_id,date,kind,title,line,pr,created_at'));
+  let {data,error}=await q('id,user_id,date,kind,title,line,pr,photo,route,created_at');if(error&&/route/i.test(error.message||''))({data,error}=await q('id,user_id,date,kind,title,line,pr,photo,created_at'));if(error&&/photo/i.test(error.message||''))({data,error}=await q('id,user_id,date,kind,title,line,pr,created_at'));
   if(error){feedOff=/relation|does not exist|schema cache/i.test(error.message||'');if(!feedOff)throw error;grp.feed=[];return;}
   const rows=data||[];grp.more=rows.length===N;grp.feed=more?[...grp.feed,...rows]:rows;
   const need=[...new Set(rows.map(a=>a.user_id))].filter(id=>!(grp.pubs||[]).some(p=>p.user_id===id));
@@ -4123,8 +4135,8 @@ function feedHtml(){
   if(!grp.feed.length)return `<section class="card"><h3>${L('Atividade','Activity')}</h3><div class="small muted">${L('Os treinos de toda a gente na Zone5 aparecem aqui. Dá-lhes um 👏.','Everyone’s workouts on Zone5 show up here. Give them a 👏.')}</div></section>`;
   return `<section class="card"><h3>${L('Atividade','Activity')}</h3><div class="feed">${grp.feed.map(a=>{const ks=(grp.kudos||[]).filter(k=>k.activity_id===a.id),mine=ks.find(k=>k.user_id===user.id),me=a.user_id===user.id;
     return `<div class="fi"><div class="fh">${grpAv(a.user_id,nm(a.user_id))}<div style="flex:1;min-width:0"><b>${esc(nm(a.user_id))}</b>${(()=>{const lv=me?xpInfo().level:(grp.pubs||[]).find(p=>p.user_id===a.user_id)?.level;return lv?` <span class="lvchip">⭐ ${lv}</span>`:'';})()}${me?` <span class="tiny muted">(${L('tu','you')})</span>`:''}<div class="tiny muted">${ic[a.kind]||'✅'} ${a.date===TODAY?L('Hoje','Today'):a.date===addDays(TODAY,-1)?L('Ontem','Yesterday'):DOW[dow(a.date)]+' '+fmtDate(a.date)}</div></div></div>
-    <div><b>${esc(a.title)}</b>${a.line?`<div class="small muted num">${esc(a.line)}</div>`:''}${a.pr?`<div class="small">🏆 ${esc(a.pr)}</div>`:''}</div>${a.photo&&/^[0-9a-f-]{36}\/(f|a)\/p[a-z0-9]+\.jpg$/.test(a.photo)?`<button class="lphoto sm" data-act="fph-view" data-v="${esc(a.photo)}" data-n="${esc(nm(a.user_id))}"><img data-fph="${esc(a.photo)}" alt=""></button>`:''}
-    <div class="kd">${KUDOS.map(e=>{const n=ks.filter(k=>k.emoji===e).length;return me?(n?`<span class="kb on">${e} ${n}</span>`:''):`<button type="button" class="kb ${mine?.emoji===e?'on':''}" data-act="kudo" data-id="${a.id}" data-v="${e}" aria-pressed="${mine?.emoji===e}">${e}${n?' '+n:''}</button>`;}).join('')}${ks.length?`<span class="tiny muted">${ks.slice(0,3).map(k=>esc(nm(k.user_id))).join(', ')}${ks.length>3?' +'+(ks.length-3):''}</span>`:''}</div></div>`;}).join('')}</div>${grp.more?`<button class="ghost" data-act="g-more">${L('Ver mais','Load more')}</button>`:''}</section>`;
+    <div><b>${esc(a.title)}</b>${a.line?`<div class="small muted num">${esc(a.line)}</div>`:''}${a.pr?`<div class="small">🏆 ${esc(a.pr)}</div>`:''}</div>${Array.isArray(a.route)&&a.route.length>5&&a.route.every(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1]))?`<div class="rmapw fmap">${routeMapHtml(a.route.map(q=>[+q[0],+q[1]]),{h:250,attr:false})}</div>`:''}${a.photo&&/^[0-9a-f-]{36}\/(f|a)\/p[a-z0-9]+\.jpg$/.test(a.photo)?`<button class="lphoto sm" data-act="fph-view" data-v="${esc(a.photo)}" data-n="${esc(nm(a.user_id))}"><img data-fph="${esc(a.photo)}" alt=""></button>`:''}
+    <div class="kd">${KUDOS.map(e=>{const n=ks.filter(k=>k.emoji===e).length;return me?(n?`<span class="kb on">${e} ${n}</span>`:''):`<button type="button" class="kb ${mine?.emoji===e?'on':''}" data-act="kudo" data-id="${a.id}" data-v="${e}" aria-pressed="${mine?.emoji===e}">${e}${n?' '+n:''}</button>`;}).join('')}${ks.length?`<span class="tiny muted">${ks.slice(0,3).map(k=>esc(nm(k.user_id))).join(', ')}${ks.length>3?' +'+(ks.length-3):''}</span>`:''}</div></div>`;}).join('')}</div>${grp.feed.some(a=>Array.isArray(a.route)&&a.route.length>5)?`<div class="tiny muted" style="text-align:right">${L('Mapas','Maps')} © OpenStreetMap contributors</div>`:''}${grp.more?`<button class="ghost" data-act="g-more">${L('Ver mais','Load more')}</button>`:''}</section>`;
 }
 async function kudo(aid,e){
   const ks=grp.kudos||[],mine=ks.find(k=>k.activity_id===aid&&k.user_id===user.id);haptic();
