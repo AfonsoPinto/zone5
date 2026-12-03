@@ -98,36 +98,40 @@ As datas têm de vir de "missed" ou "upcoming" ("to" pode ser qualquer dia das p
   const payload = (thinking: boolean) => JSON.stringify({
     systemInstruction: { parts: [{ text: system }] },
     contents: [{ role: "user", parts: [{ text: ctxStr }] }],
-    generationConfig: { temperature: 0.6, maxOutputTokens: fast ? 900 : 3000, ...(thinking ? { thinkingConfig: { thinkingLevel: "minimal" } } : {}) },
+    generationConfig: { temperature: 0.6, maxOutputTokens: fast ? 1500 : 3000, ...(thinking ? { thinkingConfig: { thinkingLevel: "minimal" } } : {}) },
   });
-  // tenta os modelos por ordem; se estiver ocupado (5xx) tenta de novo; guarda os erros todos para diagnóstico
-  let up: Response | null = null;
+  // tentativas por ordem (modelo × com/sem "pensar"); se uma não responder, der erro ou vier vazia, passa à seguinte
+  const tries: [string, boolean][] = [];
+  for (const m of models) { if (!fast) tries.push([m, true]); tries.push([m, false]); }
   const errs: string[] = [];
-  outer: for (const m of models) {
-    think: for (const thinking of [true, false]) {
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          // se o modelo não começar a responder a tempo, passa ao seguinte
-          const ac = new AbortController(), to = setTimeout(() => ac.abort(), fast ? 15000 : 30000);
-          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:streamGenerateContent?alt=sse`, {
-            method: "POST",
-            headers: { "content-type": "application/json", "x-goog-api-key": key.trim() },
-            body: payload(thinking),
-            signal: ac.signal,
-          }).finally(() => clearTimeout(to));
-          if (r.ok && r.body) { up = r; break outer; }
-          const t = (await r.text()).replace(/\s+/g, " ");
-          errs.push(`${m}${thinking ? "" : " (sem thinking)"}: ${r.status} ${t.slice(0, 140)}`);
-          if (r.status === 429 && attempt === 0) { await new Promise((ok) => setTimeout(ok, 1500)); continue; }
-          if (r.status >= 500 && attempt === 0) { await new Promise((ok) => setTimeout(ok, 1200)); continue; }
-          if (r.status === 400 && thinking) continue think;
-          continue outer;
-        } catch (e) { errs.push(`${m}: ${/abort/i.test(String(e)) ? "sem resposta a tempo" : String(e).slice(0, 120)}`); continue outer; }
+  const open = async (m: string, thinking: boolean): Promise<Response | null> => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const ac = new AbortController(), to = setTimeout(() => ac.abort(), fast ? 15000 : 30000);
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:streamGenerateContent?alt=sse`, {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-goog-api-key": key.trim() },
+          body: payload(thinking),
+          signal: ac.signal,
+        });
+        clearTimeout(to);
+        if (r.ok && r.body) return r;
+        const t = (await r.text()).replace(/\s+/g, " ");
+        errs.push(`${m}${thinking ? "" : " (sem thinking)"}: ${r.status} ${t.slice(0, 140)}`);
+        if ((r.status === 429 || r.status >= 500) && attempt === 0) { await new Promise((ok) => setTimeout(ok, 1200)); continue; }
+        return null;
+      } catch (e) {
+        clearTimeout(to);
+        errs.push(`${m}: ${/abort/i.test(String(e)) ? "sem resposta a tempo" : String(e).slice(0, 120)}`);
+        return null;
       }
-      continue outer;
     }
-  }
-  if (!up) {
+    return null;
+  };
+  // abre a primeira que responder antes de começar a enviar, para poder devolver um erro claro
+  let k = 0, first: Response | null = null;
+  for (; k < tries.length && !first; k++) first = await open(...tries[k]);
+  if (!first) {
     console.error("coach: all models failed", errs);
     const lim = errs.length && errs.every((e) => / 429 /.test(e));
     return json({ error: lim ? "limit" : "ai: " + errs.join(" | ").slice(0, 600) }, lim ? 429 : 502);
@@ -137,29 +141,44 @@ As datas têm de vir de "missed" ou "upcoming" ("to" pode ser qualquer dia das p
 
   // reenvia o texto à app à medida que o Gemini o vai escrevendo
   const enc = new TextEncoder(), dec = new TextDecoder();
-  const reader = up.body!.getReader();
-  const stream = new ReadableStream({
+  const end = Date.now() + 100000; // nunca passar o limite de tempo do Supabase (dava "http 546")
+  const pump = async (r: Response, ctrl: ReadableStreamDefaultController<Uint8Array>) => {
+    const reader = r.body!.getReader();
+    let buf = "", sent = 0, why = "";
+    while (true) {
+      if (Date.now() > end) { reader.cancel().catch(() => {}); break; }
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let n;
+      while ((n = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, n).trim(); buf = buf.slice(n + 1);
+        if (!line.startsWith("data:")) continue;
+        try {
+          const j = JSON.parse(line.slice(5));
+          const c = j?.candidates?.[0];
+          if (c?.finishReason) why = c.finishReason;
+          if (j?.promptFeedback?.blockReason) why = j.promptFeedback.blockReason;
+          const t = (c?.content?.parts ?? []).filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text ?? "").join("");
+          if (t) { ctrl.enqueue(enc.encode(t)); sent += t.length; }
+        } catch { /* linha incompleta */ }
+      }
+    }
+    return { sent, why };
+  };
+  const stream = new ReadableStream<Uint8Array>({
     async start(ctrl) {
-      let buf = "";
-      const end = Date.now() + 100000; // nunca passar o limite de tempo do Supabase (dava "http 546")
       try {
-        while (true) {
-          if (Date.now() > end) { reader.cancel().catch(() => {}); break; }
-          const { value, done } = await reader.read();
-          if (done) break;
-          buf += dec.decode(value, { stream: true });
-          let k;
-          while ((k = buf.indexOf("\n")) >= 0) {
-            const line = buf.slice(0, k).trim(); buf = buf.slice(k + 1);
-            if (!line.startsWith("data:")) continue;
-            try {
-              const j = JSON.parse(line.slice(5));
-              const parts = j?.candidates?.[0]?.content?.parts ?? [];
-              const t = parts.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text ?? "").join("");
-              if (t) ctrl.enqueue(enc.encode(t));
-            } catch { /* linha incompleta */ }
-          }
+        let r: Response | null = first, idx = k - 1;
+        while (r) {
+          const { sent, why } = await pump(r, ctrl);
+          if (sent > 0 || Date.now() > end) break;
+          errs.push(`${tries[idx][0]}: resposta vazia${why ? " (" + why + ")" : ""}`);
+          r = null;
+          for (idx++; idx < tries.length && !r && Date.now() < end - 20000; idx++) r = await open(...tries[idx]);
+          idx--;
         }
+        if (errs.length) console.error("coach:", errs);
       } finally { ctrl.close(); }
     },
   });
