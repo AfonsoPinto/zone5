@@ -991,13 +991,18 @@ function aiLive(boxSel){const box=$(boxSel);const steps=[L('A ler os teus treino
   const show=()=>{if(!got&&box)box.innerHTML=`<span class="aiload"><i></i><i></i><i></i></span> <span class="muted">${steps[Math.min(i,steps.length-1)]}</span>`;};show();const t=setInterval(()=>{i++;show();},2600);
   return{chunk(txt){got=true;const b=$(boxSel);const vis=txt.split('###')[0];if(b)b.innerHTML=aiFmt(vis)+(vis.length<txt.length?`<div class="tiny muted" style="margin-top:6px"><span class="aiload"><i></i><i></i><i></i></span> ${L('A preparar propostas para o plano…','Preparing plan suggestions…')}</div>`:'<span class="aicur">▍</span>');},stop(){clearInterval(t);}};}
 async function aiCall(kind,ctx,live){const {data}=await sb.auth.getSession();const tok=data?.session?.access_token;if(!tok)throw new Error('auth');
+  // mantém o ecrã ligado enquanto a IA responde (se o telemóvel bloquear, a ligação cai)
+  let wl=null;try{wl=await navigator.wakeLock?.request('screen');}catch(_){}
+  let hid=false;const onVis=()=>{if(document.hidden)hid=true;};document.addEventListener('visibilitychange',onVis);
   try{const res=await fetch(`${CONFIG.SUPABASE_URL}/functions/v1/${CONFIG.COACH_FN||'coach'}`,{method:'POST',headers:{Authorization:'Bearer '+tok,apikey:CONFIG.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({kind,ctx:{lang:LANG,today:TODAY,...ctx}})});
     const ct=res.headers.get('content-type')||'';
     if(!res.ok||ct.includes('json')){const j=await res.json().catch(()=>({}));if(res.ok&&j.text)return String(j.text).slice(0,3000);throw new Error(j.error||('http '+res.status));}
     let out='';if(res.body&&res.body.getReader){const rd=res.body.getReader(),dec=new TextDecoder();while(true){const {value,done}=await rd.read();if(done)break;out+=dec.decode(value,{stream:true});live?.chunk(out);}}else out=await res.text();
     out=out.trim();if(out.startsWith('{"')){try{const j=JSON.parse(out);if(j.error)throw new Error(j.error);if(j.text)out=j.text;}catch(e){if(/limit|auth|ai:/.test(e.message))throw e;}}if(!out)throw new Error('empty');return out.slice(0,4000);}
-  finally{live?.stop();}}
-function aiErrMsg(e){const m=String(e?.message||e);try{reportErr&&reportErr('coach: '+m);}catch(_){}
+  catch(e){if(hid&&!/limit|auth|ai:|http/.test(String(e?.message)))throw new Error('bg');throw e;}
+  finally{live?.stop();document.removeEventListener('visibilitychange',onVis);try{wl?.release();}catch(_){}}}
+function aiErrMsg(e){const m=String(e?.message||e);
+  if(m==='bg')return L('A ligação caiu porque a app foi para segundo plano. Toca em “Tentar outra vez”.','The connection dropped because the app went to the background. Tap “Try again”.');try{reportErr&&reportErr('coach: '+m);}catch(_){}
   const msg=/^limit$|429/i.test(m)?L('Chegaste ao limite de análises de hoje. Tenta amanhã.','You’ve reached today’s analysis limit. Try tomorrow.'):/^http 404$/i.test(m)?L('O treinador IA ainda não está ligado (função "coach" não encontrada).','The AI coach isn’t set up yet (function "coach" not found).'):/not configured/i.test(m)?L('Falta a chave da IA (segredo GEMINI_API_KEY).','The AI key is missing (GEMINI_API_KEY secret).'):/^auth$|401/i.test(m)?L('Sessão expirada: sai e volta a entrar.','Session expired: sign out and back in.'):L('A IA não respondeu.','The AI didn’t respond.');
   return msg+`<div class="tiny muted" style="margin-top:6px;word-break:break-word">${L('Detalhe','Detail')}: ${esc(m.slice(0,600))}</div>`;}
 function athleteCtx(){const p=st.profile,P=pz(),run=p.goalType!=='gym'||p.runExtra?.days?.length;
@@ -1065,10 +1070,15 @@ function coachHomeHtml(){if(!aiOn()&&!st.aiPlan)return'';const a=st.aiPlan,first
 async function askReviewAI(){const box=$('#aiRev'),btn=document.querySelector('[data-act=ai-review]');if(btn){btn.disabled=true;btn.textContent=L('A analisar…','Analysing…');}const live=aiLive('#aiRev');
   try{const t=await aiCall('review',{athlete:athleteCtx(),recent:recentCtx(20),lifts:liftsCtx(),weeks:weeksCtx(),weights:(st.weights||[]).slice(-8),records:(()=>{const r=records2();return{best:Object.fromEntries(Object.entries(r.best).map(([k,v])=>[k+'km',fmtTime(v.t)])),longestKm:r.longest?Math.round(r.longest.dist*10)/10:null,streak:r.streak};})()},live);
     st.aiReview={t,d:TODAY};persist();render();}catch(e){if(box)box.innerHTML=`<span style="color:var(--bad)">${aiErrMsg(e)}</span>`;if(btn)btn.disabled=false;}}
-async function askWorkoutAI(i){const l=st.logs[i];if(!l)return;const box=$('#aiLog'),btn=document.querySelector('[data-act=ai-log]');if(btn){btn.disabled=true;btn.textContent=L('A analisar…','Analysing…');}const live=aiLive('#aiLog');
+const AIW=new WeakMap();
+// comentário da IA a um treino; "silent" prepara-o em segundo plano (ex.: logo que a corrida chega do Strava)
+async function askWorkoutAI(i,silent){const l=st.logs[i];if(!l)return;
+  if(AIW.has(l)){if(silent)return;const live=aiLive('#aiLog');try{await AIW.get(l);}finally{live.stop();}if(l.ai)openLogDetail(st.logs.indexOf(l));return;}
+  if(silent&&l.ai)return;let done;AIW.set(l,new Promise(r=>done=r));const box=silent?null:$('#aiLog'),btn=silent?null:document.querySelector('[data-act=ai-log]');if(btn){btn.disabled=true;btn.textContent=L('A analisar…','Analysing…');}const live=silent?null:aiLive('#aiLog');
   const w=l.wid?allW().find(x=>x.id===l.wid):null;
   try{const t=await aiCall('workout',{athlete:athleteCtx(),workout:{date:l.date,kind:logKind(l),planned:w?{title:w.title,km:w.km,steps:(w.steps||[]).map(s=>s.t+(s.sets?` ${s.sets}×${s.reps}`:''))}:null,done:{km:l.dist||undefined,time:l.time?fmtTime(l.time):undefined,pace:l.dist?fmtPace(l.time/l.dist):undefined,avgHr:l.avgHr||undefined,rpe:l.rpe||undefined,splits:l.splits?.map(fmtPace),fastPace:l.fast?fmtPace(l.fast):undefined,volKg:l.vol||undefined,sets:l.sets||undefined,prs:l.prs?.map(p=>`${p.n} ${p.kg}kg×${p.reps}`),lifts:(l.gym||[]).slice?.(0,12)},appVerdict:l.eval?.msg||null},recent:recentCtx(8)},live);
-    l.ai=t;l.aiD=TODAY;persist();openLogDetail(i);}catch(e){if(box)box.innerHTML=`<span style="color:var(--bad)">${aiErrMsg(e)}</span>`;if(btn)btn.disabled=false;}}
+    AIW.delete(l);done();l.ai=t;l.aiD=TODAY;persist();
+    if(!silent||$('#aiLog')&&$('#sheetBg').classList.contains('open'))openLogDetail(st.logs.indexOf(l));}catch(e){AIW.delete(l);done();if(silent)return;if(box)box.innerHTML=`<span style="color:var(--bad)">${aiErrMsg(e)}</span>`;if(btn)btn.disabled=false;}}
 async function askRaceAI(id){
   const p=st.profile,main=id==='main',r=main?{name:p.raceName||gLabel(),date:p.raceDate,km:p.goalType==='hyrox'?null:gKm(),hx:p.goalType==='hyrox'}:(st.extraRaces||[]).find(x=>x.id===id);if(!r)return;
   const box=$('#aiBox'),btn=document.querySelector('[data-act=race-ai]');if(btn){btn.disabled=true;btn.textContent=L('A analisar…','Analysing…');}const live=aiLive('#aiBox');
@@ -1915,7 +1925,7 @@ function evaluate(log,w,vdot,goal,opt){
 
 <script>
 /* ===================== Configuração (preenchida no deploy) ===================== */
-const APP_VER='202612022257';
+const APP_VER='202612030105';
 const CONFIG={
   SUPABASE_URL:'https://trnsidilnktcoeppnwhe.supabase.co',
   SUPABASE_ANON_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRybnNpZGlsbmt0Y29lcHBud2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzMzUxMDAsImV4cCI6MjEwOTkxMTEwMH0.cC964oQarxpfL_M-tW-F92UYV4dbbY9m9YMZTnn0GQk',
@@ -2452,6 +2462,7 @@ async function stravaPull(){
   try{await sb.from('strava_activities').update({processed:true}).in('id',done);}catch(e){}
   render();
   if(added)toast(added===1?L('1 corrida importada do Strava','1 run imported from Strava'):L(`${added} corridas importadas do Strava`,`${added} runs imported from Strava`));
+  if(added&&aiOn())st.logs.forEach((l,k)=>{if(l.source==='strava'&&!l.ai&&l.date>=addDays(TODAY,-1))askWorkoutAI(k,true);});
   return added;
 }
 function decodePoly(str){const o=[];if(!str)return o;let i=0,lat=0,lng=0;while(i<str.length){for(const k of[0,1]){let b,sh=0,r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5;}while(b>=32&&i<str.length);const d=r&1?~(r>>1):r>>1;if(k)lng+=d;else lat+=d;}o.push([Math.round(lat)/1e5,Math.round(lng)/1e5]);}return o;}
