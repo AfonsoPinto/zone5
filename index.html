@@ -1925,7 +1925,7 @@ function evaluate(log,w,vdot,goal,opt){
 
 <script>
 /* ===================== Configuração (preenchida no deploy) ===================== */
-const APP_VER='202612222337';
+const APP_VER='202612222338';
 const CONFIG={
   SUPABASE_URL:'https://trnsidilnktcoeppnwhe.supabase.co',
   SUPABASE_ANON_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRybnNpZGlsbmt0Y29lcHBud2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzMzUxMDAsImV4cCI6MjEwOTkxMTEwMH0.cC964oQarxpfL_M-tW-F92UYV4dbbY9m9YMZTnn0GQk',
@@ -4070,7 +4070,7 @@ document.addEventListener('click',e=>{
   else if(a==='continue'){st.plan=genPlan(st.profile,TODAY,st.vdot);if(st.extraRaces?.length)applyExtraRaces();if(st.profile.gymExtra&&st.profile.goalType!=='gym')applyGymExtra();applySideExtras();addNote('Novo bloco de 12 semanas criado.','info');persist();render();toast('Plano pronto');}
   else if(a==='auth-go')authGo();
   else if(a==='auth-switch'){authMode=authMode==='in'?'up':'in';render();}
-  else if(a==='auth-forgot'){const e=($('#aEmail').value||'').trim();if(!e)return showErr('#aErr','Escreve o teu email primeiro.');sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname}).then(()=>toast('Enviámos um email para recuperares a palavra-passe.'));}
+  else if(a==='auth-forgot'){const e=($('#aEmail').value||'').trim();if(!e)return showErr('#aErr','Escreve o teu email primeiro.');sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname}).then(({error})=>{if(!error)return toast(L('Se existir conta com este email, enviámos as instruções. Vê também o spam.','If this email has an account, we’ve sent instructions. Check spam too.'));showErr('#aErr',L('Não conseguimos enviar o email agora. Fala com quem te convidou para a Zone5.','We couldn’t send the email right now. Contact whoever invited you to Zone5.'));}).catch(()=>showErr('#aErr',L('Sem ligação. Tenta outra vez.','No connection. Try again.')));}
   else if(a==='newpass'){const p=$('#np').value;if(p.length<8)return toast('Mínimo 8 caracteres.');sb.auth.updateUser({password:p}).then(({error})=>{toast(error?'Não foi possível mudar a palavra-passe.':'Palavra-passe atualizada');closeSheet();});}
   else if(a==='demo'){mode='demo';try{localStorage.setItem('zone5.mode','demo');}catch(e){}st=readLocal();setSync('local');render();}
   else if(a==='logout'){if(mode==='cloud'&&sb){sb.auth.signOut();}else{try{localStorage.removeItem('zone5.mode');}catch(e){}mode=null;st=null;authMode='up';render();}}
