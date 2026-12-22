@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-01",
- "note": "Atualizado por uma tarefa agendada mensal. hyrox: start/end do fim de semana do evento; running: provas de corrida extra (mesmo formato de RACES no index.html).",
+ "updated": "2026-12-22",
+ "note": "Atualizado por uma tarefa agendada mensal. hyrox: start/end do fim de semana do evento; running: provas de corrida (mesmo formato de RACES no index.html; um id igual ao de RACES substitui essa prova). tbc: data por confirmar; org: organizador (entra na pesquisa).",
  "hyrox": [
   {
    "name": "HYROX London ExCeL",
@@ -475,13 +475,186 @@
  ],
  "running": [
   {
-   "id": "ssporto26",
-   "name": "São Silvestre do Porto",
-   "city": "Porto",
+   "id": "saosilvestrepraiadatocha-10-2612",
+   "name": "São Silvestre Praia da Tocha",
+   "city": "Cantanhede",
    "cc": "PT",
-   "date": "2026-12-20",
+   "date": "2026-12-26",
    "km": 10,
    "terrain": "rolling"
+  },
+  {
+   "id": "saosilvestredacovilha-10-2612",
+   "name": "São Silvestre da Covilhã",
+   "city": "Covilhã",
+   "cc": "PT",
+   "date": "2026-12-26",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "saosilvestredajobra-10-2612",
+   "name": "São Silvestre da Jobra",
+   "city": "Albergaria-a-Velha",
+   "cc": "PT",
+   "date": "2026-12-26",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "saosilvestredeamares-10-2612",
+   "name": "São Silvestre de Amares",
+   "city": "Amares",
+   "cc": "PT",
+   "date": "2026-12-26",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "saosilvestredebeja-10-2612",
+   "name": "São Silvestre de Beja",
+   "city": "Beja",
+   "cc": "PT",
+   "date": "2026-12-26",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "saosilvestredemirandela-10-2612",
+   "name": "São Silvestre de Mirandela",
+   "city": "Mirandela",
+   "cc": "PT",
+   "date": "2026-12-26",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "saosilvestredevianadocaste-10-2612",
+   "name": "São Silvestre de Viana do Castelo",
+   "city": "Viana do Castelo",
+   "cc": "PT",
+   "date": "2026-12-26",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "saosilvestredevilanovadeta-10-2612",
+   "name": "São Silvestre de Vila Nova de Tazem",
+   "city": "Gouveia",
+   "cc": "PT",
+   "date": "2026-12-26",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "saosilvestredalagoa-10-2612",
+   "name": "São Silvestre da Lagoa",
+   "city": "Lagoa (Açores)",
+   "cc": "PT",
+   "date": "2026-12-27",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "saosilvestredeavis-10-2612",
+   "name": "São Silvestre de Avis",
+   "city": "Avis",
+   "cc": "PT",
+   "date": "2026-12-27",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "saosilvestredebraga-10-2612",
+   "name": "São Silvestre de Braga",
+   "city": "Braga",
+   "cc": "PT",
+   "date": "2026-12-27",
+   "km": 10,
+   "terrain": "rolling",
+   "org": "RunPorto"
+  },
+  {
+   "id": "saosilvestredecaxarias-10-2612",
+   "name": "São Silvestre de Caxarias",
+   "city": "Ourém",
+   "cc": "PT",
+   "date": "2026-12-27",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "saosilvestredelagoa-10-2612",
+   "name": "São Silvestre de Lagoa",
+   "city": "Lagoa (Algarve)",
+   "cc": "PT",
+   "date": "2026-12-27",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "trailcabecaaldeianatal-15-2612",
+   "name": "Trail Cabeça Aldeia Natal",
+   "city": "Seia",
+   "cc": "PT",
+   "date": "2026-12-27",
+   "km": 15,
+   "terrain": "trail"
+  },
+  {
+   "id": "voltaacidadedofunchal-5_8-2612",
+   "name": "Volta à Cidade do Funchal",
+   "city": "Funchal",
+   "cc": "PT",
+   "date": "2026-12-28",
+   "km": 5.8,
+   "terrain": "rolling"
+  },
+  {
+   "id": "ultimacorridadoano-10-2612",
+   "name": "Última Corrida do Ano",
+   "city": "Quarteira",
+   "cc": "PT",
+   "date": "2026-12-29",
+   "km": 10,
+   "terrain": "flat"
+  },
+  {
+   "id": "saosilvestredelousada-10-2612",
+   "name": "São Silvestre de Lousada",
+   "city": "Lousada",
+   "cc": "PT",
+   "date": "2026-12-30",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "saosilvestredemertola-8_5-2612",
+   "name": "São Silvestre de Mértola",
+   "city": "Mértola",
+   "cc": "PT",
+   "date": "2026-12-30",
+   "km": 8.5,
+   "terrain": "rolling"
+  },
+  {
+   "id": "saosilvestredesousel-10-2612",
+   "name": "São Silvestre de Sousel",
+   "city": "Sousel",
+   "cc": "PT",
+   "date": "2026-12-30",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "saosilvestredosolivais-10-2612",
+   "name": "São Silvestre dos Olivais",
+   "city": "Lisboa",
+   "cc": "PT",
+   "date": "2026-12-30",
+   "km": 10,
+   "terrain": "rolling",
+   "org": "Xistarca"
   },
   {
    "id": "nassos26",
@@ -493,6 +666,143 @@
    "terrain": "flat"
   },
   {
+   "id": "freetrailaguiadealvelos-15-2612",
+   "name": "Free Trail Águia de Alvelos",
+   "city": "Barcelos",
+   "cc": "PT",
+   "date": "2026-12-31",
+   "km": 15,
+   "terrain": "trail"
+  },
+  {
+   "id": "saosilvestredaamadora-10-2612",
+   "name": "São Silvestre da Amadora",
+   "city": "Amadora",
+   "cc": "PT",
+   "date": "2026-12-31",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "saosilvestredetondela-10-2701",
+   "name": "São Silvestre de Tondela",
+   "city": "Tondela",
+   "cc": "PT",
+   "date": "2027-01-02",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "corridadosreisdemarinhais-5-2701",
+   "name": "Corrida dos Reis de Marinhais · 5 km",
+   "city": "Salvaterra de Magos",
+   "cc": "PT",
+   "date": "2027-01-03",
+   "km": 5,
+   "terrain": "flat"
+  },
+  {
+   "id": "corridadosreisdemarinhais-9-2701",
+   "name": "Corrida dos Reis de Marinhais · 9 km",
+   "city": "Salvaterra de Magos",
+   "cc": "PT",
+   "date": "2027-01-03",
+   "km": 9,
+   "terrain": "flat"
+  },
+  {
+   "id": "saosilvestredeespinho-10-2701",
+   "name": "São Silvestre de Espinho",
+   "city": "Espinho",
+   "cc": "PT",
+   "date": "2027-01-03",
+   "km": 10,
+   "terrain": "flat"
+  },
+  {
+   "id": "vulcantrail-12-2701",
+   "name": "Vulcan Trail · 12 km",
+   "city": "Mafra",
+   "cc": "PT",
+   "date": "2027-01-03",
+   "km": 12,
+   "terrain": "trail"
+  },
+  {
+   "id": "vulcantrail-20-2701",
+   "name": "Vulcan Trail · 20 km",
+   "city": "Mafra",
+   "cc": "PT",
+   "date": "2027-01-03",
+   "km": 20,
+   "terrain": "trail"
+  },
+  {
+   "id": "corridadereisdapovoadevarz-8-2701",
+   "name": "Corrida de Reis da Póvoa de Varzim",
+   "city": "Póvoa de Varzim",
+   "cc": "PT",
+   "date": "2027-01-09",
+   "km": 8,
+   "terrain": "flat"
+  },
+  {
+   "id": "corridadosreisalemguadiana-10-2701",
+   "name": "Corrida dos Reis Além Guadiana",
+   "city": "Serpa",
+   "cc": "PT",
+   "date": "2027-01-09",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "corridadosreisdeportodemos-10-2701",
+   "name": "Corrida dos Reis de Porto de Mós",
+   "city": "Porto de Mós",
+   "cc": "PT",
+   "date": "2027-01-09",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "estafetareis-5-2701",
+   "name": "Estafeta dos Reis · 1.º atleta (5 km)",
+   "city": "Pontinha",
+   "cc": "PT",
+   "date": "2027-01-09",
+   "km": 5,
+   "terrain": "rolling",
+   "org": "Xistarca"
+  },
+  {
+   "id": "estafetareis-2_5-2701",
+   "name": "Estafeta dos Reis · 2.º, 3.º atleta ou equipa (2,5 km)",
+   "city": "Pontinha",
+   "cc": "PT",
+   "date": "2027-01-09",
+   "km": 2.5,
+   "terrain": "rolling",
+   "org": "Xistarca"
+  },
+  {
+   "id": "saosilvestredevilareal-10-2701",
+   "name": "São Silvestre de Vila Real",
+   "city": "Vila Real",
+   "cc": "PT",
+   "date": "2027-01-09",
+   "km": 10,
+   "terrain": "hilly"
+  },
+  {
+   "id": "saosilvestredosado-10-2701",
+   "name": "São Silvestre do Sado",
+   "city": "Setúbal",
+   "cc": "PT",
+   "date": "2027-01-09",
+   "km": 10,
+   "terrain": "flat"
+  },
+  {
    "id": "valencia10k27",
    "name": "10K Valencia Ibercaja",
    "city": "Valência",
@@ -500,6 +810,300 @@
    "date": "2027-01-10",
    "km": 10,
    "terrain": "flat"
+  },
+  {
+   "id": "classicacamaradelobosfunch-9_4-2701",
+   "name": "Clássica Câmara de Lobos – Funchal",
+   "city": "Câmara de Lobos",
+   "cc": "PT",
+   "date": "2027-01-10",
+   "km": 9.4,
+   "terrain": "hilly"
+  },
+  {
+   "id": "corridadaslinhasdeelvas-7_5-2701",
+   "name": "Corrida das Linhas de Elvas",
+   "city": "Elvas",
+   "cc": "PT",
+   "date": "2027-01-10",
+   "km": 7.5,
+   "terrain": "rolling"
+  },
+  {
+   "id": "corridadosreisdefatima-10-2701",
+   "name": "Corrida dos Reis de Fátima",
+   "city": "Fátima",
+   "cc": "PT",
+   "date": "2027-01-10",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "grandepremiopenicheacorrer-10-2701",
+   "name": "Grande Prémio Peniche a Correr",
+   "city": "Peniche",
+   "cc": "PT",
+   "date": "2027-01-10",
+   "km": 10,
+   "terrain": "flat"
+  },
+  {
+   "id": "meiamaratonadetorresvedras-21_0975-2701",
+   "name": "Meia Maratona de Torres Vedras",
+   "city": "Torres Vedras",
+   "cc": "PT",
+   "date": "2027-01-10",
+   "km": 21.0975,
+   "terrain": "rolling",
+   "org": "Xistarca"
+  },
+  {
+   "id": "meiamaratonadetorresvedras-10-2701",
+   "name": "Meia Maratona de Torres Vedras · 10 km",
+   "city": "Torres Vedras",
+   "cc": "PT",
+   "date": "2027-01-10",
+   "km": 10,
+   "terrain": "rolling",
+   "org": "Xistarca"
+  },
+  {
+   "id": "trailtrilhosdesaomartinho-12-2701",
+   "name": "Trail Trilhos de São Martinho · 12 km",
+   "city": "Vagos",
+   "cc": "PT",
+   "date": "2027-01-10",
+   "km": 12,
+   "terrain": "trail"
+  },
+  {
+   "id": "trailtrilhosdesaomartinho-19-2701",
+   "name": "Trail Trilhos de São Martinho · 19 km",
+   "city": "Vagos",
+   "cc": "PT",
+   "date": "2027-01-10",
+   "km": 19,
+   "terrain": "trail"
+  },
+  {
+   "id": "traildosreisdebaltar-15-2701",
+   "name": "Trail dos Reis de Baltar · 15 km",
+   "city": "Paredes",
+   "cc": "PT",
+   "date": "2027-01-10",
+   "km": 15,
+   "terrain": "trail"
+  },
+  {
+   "id": "traildosreisdebaltar-25-2701",
+   "name": "Trail dos Reis de Baltar · 25 km",
+   "city": "Paredes",
+   "cc": "PT",
+   "date": "2027-01-10",
+   "km": 25,
+   "terrain": "trail"
+  },
+  {
+   "id": "trilhodesaotome-20-2701",
+   "name": "Trilho de São Tomé",
+   "city": "Figueira da Foz",
+   "cc": "PT",
+   "date": "2027-01-10",
+   "km": 20,
+   "terrain": "trail"
+  },
+  {
+   "id": "corridadeanonovodeesposend-10-2701",
+   "name": "Corrida de Ano Novo de Esposende",
+   "city": "Esposende",
+   "cc": "PT",
+   "date": "2027-01-16",
+   "km": 10,
+   "terrain": "flat"
+  },
+  {
+   "id": "corridadomadeiro-10-2701",
+   "name": "Corrida do Madeiro",
+   "city": "Alhandra",
+   "cc": "PT",
+   "date": "2027-01-16",
+   "km": 10,
+   "terrain": "flat"
+  },
+  {
+   "id": "correjamor-10-2701",
+   "name": "Corre Jamor",
+   "city": "Oeiras",
+   "cc": "PT",
+   "date": "2027-01-17",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "grandecorridadeanonovo-10-2701",
+   "name": "Grande Corrida de Ano Novo · 10 km",
+   "city": "Lisboa",
+   "cc": "PT",
+   "date": "2027-01-17",
+   "km": 10,
+   "terrain": "flat",
+   "org": "Xistarca"
+  },
+  {
+   "id": "grandecorridadeanonovo-5-2701",
+   "name": "Grande Corrida de Ano Novo · 5 km",
+   "city": "Lisboa",
+   "cc": "PT",
+   "date": "2027-01-17",
+   "km": 5,
+   "terrain": "flat",
+   "org": "Xistarca"
+  },
+  {
+   "id": "lousamountaintrail-12-2701",
+   "name": "Lousa Mountain Trail · 12 km",
+   "city": "Loures",
+   "cc": "PT",
+   "date": "2027-01-17",
+   "km": 12,
+   "terrain": "trail"
+  },
+  {
+   "id": "lousamountaintrail-23-2701",
+   "name": "Lousa Mountain Trail · 23 km",
+   "city": "Loures",
+   "cc": "PT",
+   "date": "2027-01-17",
+   "km": 23,
+   "terrain": "trail"
+  },
+  {
+   "id": "piramideradicaltrail-16-2701",
+   "name": "Pirâmide Radical Trail · 16 km",
+   "city": "Ponte de Lima",
+   "cc": "PT",
+   "date": "2027-01-17",
+   "km": 16,
+   "terrain": "trail"
+  },
+  {
+   "id": "piramideradicaltrail-25-2701",
+   "name": "Pirâmide Radical Trail · 25 km",
+   "city": "Ponte de Lima",
+   "cc": "PT",
+   "date": "2027-01-17",
+   "km": 25,
+   "terrain": "trail"
+  },
+  {
+   "id": "trailboaventura-11-2701",
+   "name": "Trail Boa Ventura · 11 km",
+   "city": "São Vicente (Madeira)",
+   "cc": "PT",
+   "date": "2027-01-17",
+   "km": 11,
+   "terrain": "trail"
+  },
+  {
+   "id": "trailboaventura-27_5-2701",
+   "name": "Trail Boa Ventura · 27,5 km",
+   "city": "São Vicente (Madeira)",
+   "cc": "PT",
+   "date": "2027-01-17",
+   "km": 27.5,
+   "terrain": "trail"
+  },
+  {
+   "id": "trailoffroaddabarreira-12-2701",
+   "name": "Trail Off-Road da Barreira · 12 km",
+   "city": "Leiria",
+   "cc": "PT",
+   "date": "2027-01-17",
+   "km": 12,
+   "terrain": "trail"
+  },
+  {
+   "id": "trailoffroaddabarreira-20-2701",
+   "name": "Trail Off-Road da Barreira · 20 km",
+   "city": "Leiria",
+   "cc": "PT",
+   "date": "2027-01-17",
+   "km": 20,
+   "terrain": "trail"
+  },
+  {
+   "id": "trailrotadatelha-18-2701",
+   "name": "Trail Rota da Telha · 18 km",
+   "city": "Seia",
+   "cc": "PT",
+   "date": "2027-01-17",
+   "km": 18,
+   "terrain": "trail"
+  },
+  {
+   "id": "trailrotadatelha-28-2701",
+   "name": "Trail Rota da Telha · 28 km",
+   "city": "Seia",
+   "cc": "PT",
+   "date": "2027-01-17",
+   "km": 28,
+   "terrain": "trail"
+  },
+  {
+   "id": "trilhosdosreis-20-2701",
+   "name": "Trilhos dos Reis · 20 km",
+   "city": "Portalegre",
+   "cc": "PT",
+   "date": "2027-01-17",
+   "km": 20,
+   "terrain": "trail"
+  },
+  {
+   "id": "trilhosdosreis-32-2701",
+   "name": "Trilhos dos Reis · 32 km",
+   "city": "Portalegre",
+   "cc": "PT",
+   "date": "2027-01-17",
+   "km": 32,
+   "terrain": "trail"
+  },
+  {
+   "id": "trilhosdosreis-48-2701",
+   "name": "Trilhos dos Reis · 48 km",
+   "city": "Portalegre",
+   "cc": "PT",
+   "date": "2027-01-17",
+   "km": 48,
+   "terrain": "trail"
+  },
+  {
+   "id": "corridadasfontesdaericeira-10-2701",
+   "name": "Corrida das Fontes da Ericeira",
+   "city": "Ericeira",
+   "cc": "PT",
+   "date": "2027-01-24",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "grandepremiodegrandolacirc-10-2701",
+   "name": "Grande Prémio de Grândola – Circuito José Afonso · 10 km",
+   "city": "Grândola",
+   "cc": "PT",
+   "date": "2027-01-24",
+   "km": 10,
+   "terrain": "rolling",
+   "org": "Xistarca"
+  },
+  {
+   "id": "grandepremiodegrandolacirc-5-2701",
+   "name": "Grande Prémio de Grândola – Circuito José Afonso · 5 km",
+   "city": "Grândola",
+   "cc": "PT",
+   "date": "2027-01-24",
+   "km": 5,
+   "terrain": "rolling",
+   "org": "Xistarca"
   },
   {
    "id": "granollers27",
@@ -520,6 +1124,269 @@
    "terrain": "flat"
   },
   {
+   "id": "meiamaratonamanuelamachado-21_0975-2701",
+   "name": "Meia Maratona Manuela Machado",
+   "city": "Viana do Castelo",
+   "cc": "PT",
+   "date": "2027-01-24",
+   "km": 21.0975,
+   "terrain": "flat"
+  },
+  {
+   "id": "meiamaratonadoforal-21_0975-2701",
+   "name": "Meia Maratona do Foral",
+   "city": "Idanha-a-Nova",
+   "cc": "PT",
+   "date": "2027-01-24",
+   "km": 21.0975,
+   "terrain": "rolling"
+  },
+  {
+   "id": "trailserradaire-14-2701",
+   "name": "Trail Serra d'Aire · 14 km",
+   "city": "Ourém",
+   "cc": "PT",
+   "date": "2027-01-24",
+   "km": 14,
+   "terrain": "trail"
+  },
+  {
+   "id": "trailserradaire-22-2701",
+   "name": "Trail Serra d'Aire · 22 km",
+   "city": "Ourém",
+   "cc": "PT",
+   "date": "2027-01-24",
+   "km": 22,
+   "terrain": "trail"
+  },
+  {
+   "id": "trailserradaire-38-2701",
+   "name": "Trail Serra d'Aire · 38 km",
+   "city": "Ourém",
+   "cc": "PT",
+   "date": "2027-01-24",
+   "km": 38,
+   "terrain": "trail"
+  },
+  {
+   "id": "traildaloba-10-2701",
+   "name": "Trail da Loba · 10 km",
+   "city": "Viseu",
+   "cc": "PT",
+   "date": "2027-01-24",
+   "km": 10,
+   "terrain": "trail"
+  },
+  {
+   "id": "traildaloba-15-2701",
+   "name": "Trail da Loba · 15 km",
+   "city": "Viseu",
+   "cc": "PT",
+   "date": "2027-01-24",
+   "km": 15,
+   "terrain": "trail"
+  },
+  {
+   "id": "traildaloba-30-2701",
+   "name": "Trail da Loba · 30 km",
+   "city": "Viseu",
+   "cc": "PT",
+   "date": "2027-01-24",
+   "km": 30,
+   "terrain": "trail"
+  },
+  {
+   "id": "traildapovoadevarzim-16-2701",
+   "name": "Trail da Póvoa de Varzim · 16 km",
+   "city": "Póvoa de Varzim",
+   "cc": "PT",
+   "date": "2027-01-24",
+   "km": 16,
+   "terrain": "trail"
+  },
+  {
+   "id": "traildapovoadevarzim-25-2701",
+   "name": "Trail da Póvoa de Varzim · 25 km",
+   "city": "Póvoa de Varzim",
+   "cc": "PT",
+   "date": "2027-01-24",
+   "km": 25,
+   "terrain": "trail"
+  },
+  {
+   "id": "traildocapitao-20-2701",
+   "name": "Trail do Capitão",
+   "city": "Paredes",
+   "cc": "PT",
+   "date": "2027-01-30",
+   "km": 20,
+   "terrain": "trail"
+  },
+  {
+   "id": "algarveextremetrail-20-2701",
+   "name": "Algarve Extreme Trail · 20 km",
+   "city": "Querença",
+   "cc": "PT",
+   "date": "2027-01-31",
+   "km": 20,
+   "terrain": "trail"
+  },
+  {
+   "id": "algarveextremetrail-31-2701",
+   "name": "Algarve Extreme Trail · 31 km",
+   "city": "Querença",
+   "cc": "PT",
+   "date": "2027-01-31",
+   "km": 31,
+   "terrain": "trail"
+  },
+  {
+   "id": "algarveextremetrail-47-2701",
+   "name": "Algarve Extreme Trail · 47 km",
+   "city": "Querença",
+   "cc": "PT",
+   "date": "2027-01-31",
+   "km": 47,
+   "terrain": "trail"
+  },
+  {
+   "id": "cabanaotrail-14-2701",
+   "name": "Cabanão Trail · 14 km",
+   "city": "Mira",
+   "cc": "PT",
+   "date": "2027-01-31",
+   "km": 14,
+   "terrain": "trail"
+  },
+  {
+   "id": "cabanaotrail-21-2701",
+   "name": "Cabanão Trail · 21 km",
+   "city": "Mira",
+   "cc": "PT",
+   "date": "2027-01-31",
+   "km": 21,
+   "terrain": "trail"
+  },
+  {
+   "id": "corridafimdaeuropa-17-2701",
+   "name": "Corrida Fim da Europa",
+   "city": "Sintra",
+   "cc": "PT",
+   "date": "2027-01-31",
+   "km": 17,
+   "terrain": "hilly"
+  },
+  {
+   "id": "corridadosadeptosesimpatiz-10-2701",
+   "name": "Corrida dos Adeptos e Simpatizantes · 10 km",
+   "city": "Lisboa (Marvila)",
+   "cc": "PT",
+   "date": "2027-01-31",
+   "km": 10,
+   "terrain": "flat",
+   "org": "Xistarca"
+  },
+  {
+   "id": "corridadosadeptosesimpatiz-5-2701",
+   "name": "Corrida dos Adeptos e Simpatizantes · 5 km",
+   "city": "Lisboa (Marvila)",
+   "cc": "PT",
+   "date": "2027-01-31",
+   "km": 5,
+   "terrain": "flat",
+   "org": "Xistarca"
+  },
+  {
+   "id": "grandepremioosilhavos-5-2701",
+   "name": "Grande Prémio Os Ílhavos",
+   "city": "Ílhavo",
+   "cc": "PT",
+   "date": "2027-01-31",
+   "km": 5,
+   "terrain": "flat"
+  },
+  {
+   "id": "maratonadofunchal-42_195-2701",
+   "name": "Maratona do Funchal",
+   "city": "Funchal",
+   "cc": "PT",
+   "date": "2027-01-31",
+   "km": 42.195,
+   "terrain": "rolling"
+  },
+  {
+   "id": "maratonadofunchal-8-2701",
+   "name": "Maratona do Funchal · 8 km",
+   "city": "Funchal",
+   "cc": "PT",
+   "date": "2027-01-31",
+   "km": 8,
+   "terrain": "rolling"
+  },
+  {
+   "id": "maratonadofunchal-21_0975-2701",
+   "name": "Maratona do Funchal · Meia",
+   "city": "Funchal",
+   "cc": "PT",
+   "date": "2027-01-31",
+   "km": 21.0975,
+   "terrain": "rolling"
+  },
+  {
+   "id": "santamariatrail-20-2701",
+   "name": "Santa Maria Trail · 20 km",
+   "city": "Santa Maria (Açores)",
+   "cc": "PT",
+   "date": "2027-01-31",
+   "km": 20,
+   "terrain": "trail"
+  },
+  {
+   "id": "santamariatrail-35-2701",
+   "name": "Santa Maria Trail · 35 km",
+   "city": "Santa Maria (Açores)",
+   "cc": "PT",
+   "date": "2027-01-31",
+   "km": 35,
+   "terrain": "trail"
+  },
+  {
+   "id": "trilhosdamata-12-2701",
+   "name": "Trilhos da Mata · 12 km",
+   "city": "Leiria",
+   "cc": "PT",
+   "date": "2027-01-31",
+   "km": 12,
+   "terrain": "trail"
+  },
+  {
+   "id": "trilhosdamata-21-2701",
+   "name": "Trilhos da Mata · 21 km",
+   "city": "Leiria",
+   "cc": "PT",
+   "date": "2027-01-31",
+   "km": 21,
+   "terrain": "trail"
+  },
+  {
+   "id": "meiamaratonadecascais-21_0975-2702",
+   "name": "Meia Maratona de Cascais",
+   "city": "Cascais",
+   "cc": "PT",
+   "date": "2027-02-07",
+   "km": 21.0975,
+   "terrain": "rolling"
+  },
+  {
+   "id": "meiamaratonadecascais-10-2702",
+   "name": "Meia Maratona de Cascais · 10 km",
+   "city": "Cascais",
+   "cc": "PT",
+   "date": "2027-02-07",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
    "id": "murcia27",
    "name": "TotalEnergies Maratón de Murcia Costa Cálida",
    "city": "Múrcia",
@@ -527,6 +1394,35 @@
    "date": "2027-02-07",
    "km": 42.195,
    "terrain": "flat"
+  },
+  {
+   "id": "grandepremioatlanticoseraf-10-2702",
+   "name": "Grande Prémio Atlântico – Serafim Martins · 10 km",
+   "city": "Costa da Caparica",
+   "cc": "PT",
+   "date": "2027-02-14",
+   "km": 10,
+   "terrain": "flat",
+   "org": "Xistarca"
+  },
+  {
+   "id": "grandepremioatlanticoseraf-5-2702",
+   "name": "Grande Prémio Atlântico – Serafim Martins · 5 km",
+   "city": "Costa da Caparica",
+   "cc": "PT",
+   "date": "2027-02-14",
+   "km": 5,
+   "terrain": "flat",
+   "org": "Xistarca"
+  },
+  {
+   "id": "grandepremiodomontereal-10-2702",
+   "name": "Grande Prémio do Monte Real",
+   "city": "Cascais",
+   "cc": "PT",
+   "date": "2027-02-14",
+   "km": 10,
+   "terrain": "rolling"
   },
   {
    "id": "bcnhalf27",
@@ -538,12 +1434,283 @@
    "terrain": "flat"
   },
   {
+   "id": "grandepremiodolivramento-10-2702",
+   "name": "Grande Prémio do Livramento",
+   "city": "Cascais",
+   "cc": "PT",
+   "date": "2027-02-21",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "meiamaratonadesesimbra-21_0975-2702",
+   "name": "Meia Maratona de Sesimbra",
+   "city": "Sesimbra",
+   "cc": "PT",
+   "date": "2027-02-21",
+   "km": 21.0975,
+   "terrain": "hilly",
+   "org": "Xistarca"
+  },
+  {
+   "id": "meiamaratonadesesimbra-10-2702",
+   "name": "Meia Maratona de Sesimbra · 10 km",
+   "city": "Sesimbra",
+   "cc": "PT",
+   "date": "2027-02-21",
+   "km": 10,
+   "terrain": "hilly",
+   "org": "Xistarca"
+  },
+  {
+   "id": "meiamaratonadesesimbra-5-2702",
+   "name": "Meia Maratona de Sesimbra · 5 km",
+   "city": "Sesimbra",
+   "cc": "PT",
+   "date": "2027-02-21",
+   "km": 5,
+   "terrain": "hilly",
+   "org": "Xistarca"
+  },
+  {
+   "id": "meiamaratonadeobidos-21_0975-2702",
+   "name": "Meia Maratona de Óbidos",
+   "city": "Óbidos",
+   "cc": "PT",
+   "date": "2027-02-21",
+   "km": 21.0975,
+   "terrain": "rolling"
+  },
+  {
+   "id": "meiamaratonadeobidos-10-2702",
+   "name": "Meia Maratona de Óbidos · 10 km",
+   "city": "Óbidos",
+   "cc": "PT",
+   "date": "2027-02-21",
+   "km": 10,
+   "terrain": "rolling"
+  },
+  {
+   "id": "corridadaslezirias-15-2702",
+   "name": "Corrida das Lezírias · 15 km",
+   "city": "Vila Franca de Xira",
+   "cc": "PT",
+   "date": "2027-02-28",
+   "km": 15,
+   "terrain": "flat",
+   "org": "Xistarca"
+  },
+  {
+   "id": "corridadaslezirias-5-2702",
+   "name": "Corrida das Lezírias · 5 km",
+   "city": "Vila Franca de Xira",
+   "cc": "PT",
+   "date": "2027-02-28",
+   "km": 5,
+   "terrain": "flat",
+   "org": "Xistarca"
+  },
+  {
+   "id": "europarquemeiamaratona-21_0975-2702",
+   "name": "Europarque Meia Maratona",
+   "city": "Santa Maria da Feira",
+   "cc": "PT",
+   "date": "2027-02-28",
+   "km": 21.0975,
+   "terrain": "rolling",
+   "tbc": true
+  },
+  {
+   "id": "hyundai7k-7-2703",
+   "name": "Hyundai 7K",
+   "city": "Lisboa",
+   "cc": "PT",
+   "date": "2027-03-06",
+   "km": 7,
+   "terrain": "flat"
+  },
+  {
+   "id": "meiamaratonadegaia-21_0975-2703",
+   "name": "Meia Maratona de Gaia",
+   "city": "Vila Nova de Gaia",
+   "cc": "PT",
+   "date": "2027-03-14",
+   "km": 21.0975,
+   "terrain": "flat"
+  },
+  {
+   "id": "meiamaratonadegaia-10-2703",
+   "name": "Meia Maratona de Gaia · 10 km",
+   "city": "Vila Nova de Gaia",
+   "cc": "PT",
+   "date": "2027-03-14",
+   "km": 10,
+   "terrain": "flat"
+  },
+  {
+   "id": "meiamaratonabaiadoseixal-21_0975-2703",
+   "name": "Meia Maratona Baía do Seixal",
+   "city": "Seixal",
+   "cc": "PT",
+   "date": "2027-03-21",
+   "km": 21.0975,
+   "terrain": "flat"
+  },
+  {
+   "id": "meiamaratonabaiadoseixal-10-2703",
+   "name": "Meia Maratona Baía do Seixal · 10 km",
+   "city": "Seixal",
+   "cc": "PT",
+   "date": "2027-03-21",
+   "km": 10,
+   "terrain": "flat"
+  },
+  {
+   "id": "meiamaratonadouroverde-21_0975-2703",
+   "name": "Meia Maratona Douro Verde",
+   "city": "Baião",
+   "cc": "PT",
+   "date": "2027-03-21",
+   "km": 21.0975,
+   "terrain": "hilly"
+  },
+  {
+   "id": "meiamaratonadebraga-21_0975-2703",
+   "name": "Meia Maratona de Braga",
+   "city": "Braga",
+   "cc": "PT",
+   "date": "2027-03-28",
+   "km": 21.0975,
+   "terrain": "rolling",
+   "org": "RunPorto"
+  },
+  {
+   "id": "meiamaratonadafigueiradafo-21_0975-2704",
+   "name": "Meia Maratona da Figueira da Foz",
+   "city": "Figueira da Foz",
+   "cc": "PT",
+   "date": "2027-04-04",
+   "km": 21.0975,
+   "terrain": "flat",
+   "tbc": true
+  },
+  {
+   "id": "meiamaratonadafigueiradafo-10-2704",
+   "name": "Meia Maratona da Figueira da Foz · 10 km",
+   "city": "Figueira da Foz",
+   "cc": "PT",
+   "date": "2027-04-04",
+   "km": 10,
+   "terrain": "flat",
+   "tbc": true
+  },
+  {
+   "id": "meiamaratonadefatima-21_0975-2704",
+   "name": "Meia Maratona de Fátima",
+   "city": "Fátima",
+   "cc": "PT",
+   "date": "2027-04-04",
+   "km": 21.0975,
+   "terrain": "rolling",
+   "tbc": true
+  },
+  {
+   "id": "meiamaratonadefatima-10-2704",
+   "name": "Meia Maratona de Fátima · 10 km",
+   "city": "Fátima",
+   "cc": "PT",
+   "date": "2027-04-04",
+   "km": 10,
+   "terrain": "rolling",
+   "tbc": true
+  },
+  {
+   "id": "corridafranciscolazaro-10-2704",
+   "name": "Corrida Francisco Lázaro · 10 km",
+   "city": "Lisboa (Benfica)",
+   "cc": "PT",
+   "date": "2027-04-10",
+   "km": 10,
+   "terrain": "rolling",
+   "org": "Xistarca"
+  },
+  {
+   "id": "corridafranciscolazaro-3-2704",
+   "name": "Corrida Francisco Lázaro · 3 km",
+   "city": "Lisboa (Benfica)",
+   "cc": "PT",
+   "date": "2027-04-10",
+   "km": 3,
+   "terrain": "rolling",
+   "org": "Xistarca"
+  },
+  {
+   "id": "corridafranciscolazaro-6-2704",
+   "name": "Corrida Francisco Lázaro · 6 km",
+   "city": "Lisboa (Benfica)",
+   "cc": "PT",
+   "date": "2027-04-10",
+   "km": 6,
+   "terrain": "rolling",
+   "org": "Xistarca"
+  },
+  {
+   "id": "traillinhasdetorres-10-2704",
+   "name": "Trail Linhas de Torres · 10 km",
+   "city": "Torres Vedras",
+   "cc": "PT",
+   "date": "2027-04-10",
+   "km": 10,
+   "terrain": "trail",
+   "org": "Xistarca"
+  },
+  {
+   "id": "traillinhasdetorres-22-2704",
+   "name": "Trail Linhas de Torres · 22 km",
+   "city": "Torres Vedras",
+   "cc": "PT",
+   "date": "2027-04-10",
+   "km": 22,
+   "terrain": "trail",
+   "org": "Xistarca"
+  },
+  {
+   "id": "traillinhasdetorres-50-2704",
+   "name": "Trail Linhas de Torres · 50 km",
+   "city": "Torres Vedras",
+   "cc": "PT",
+   "date": "2027-04-10",
+   "km": 50,
+   "terrain": "trail",
+   "org": "Xistarca"
+  },
+  {
+   "id": "corridabenficaantonioleita-10-2704",
+   "name": "Corrida Benfica António Leitão",
+   "city": "Lisboa",
+   "cc": "PT",
+   "date": "2027-04-11",
+   "km": 10,
+   "terrain": "flat",
+   "tbc": true
+  },
+  {
    "id": "zaragoza27",
    "name": "Maratón de Zaragoza",
    "city": "Saragoça",
    "cc": "ES",
    "date": "2027-04-18",
    "km": 42.195,
+   "terrain": "flat",
+   "tbc": true
+  },
+  {
+   "id": "maratonadaeuropaaveiro10km-10-2704",
+   "name": "Maratona da Europa – Aveiro (10 km)",
+   "city": "Aveiro",
+   "cc": "PT",
+   "date": "2027-04-24",
+   "km": 10,
    "terrain": "flat"
   },
   {
@@ -565,6 +1732,15 @@
    "terrain": "flat"
   },
   {
+   "id": "meiamaratonadodourovinhate-21_0975-2705",
+   "name": "Meia Maratona do Douro Vinhateiro",
+   "city": "Peso da Régua",
+   "cc": "PT",
+   "date": "2027-05-30",
+   "km": 21.0975,
+   "terrain": "flat"
+  },
+  {
    "id": "portohalf27",
    "name": "Meia Maratona do Porto",
    "city": "Porto",
@@ -574,6 +1750,26 @@
    "terrain": "flat"
   },
   {
+   "id": "edpmaratonadelisboa-42_195-2710",
+   "name": "EDP Maratona de Lisboa",
+   "city": "Lisboa",
+   "cc": "PT",
+   "date": "2027-10-09",
+   "km": 42.195,
+   "terrain": "flat",
+   "tbc": true
+  },
+  {
+   "id": "meiamaratonadelisboapontev-21_0975-2710",
+   "name": "Meia Maratona de Lisboa – Ponte Vasco da Gama",
+   "city": "Lisboa",
+   "cc": "PT",
+   "date": "2027-10-10",
+   "km": 21.0975,
+   "terrain": "flat",
+   "tbc": true
+  },
+  {
    "id": "valenciahalf27",
    "name": "Medio Maratón Valencia Trinidad Alfonso",
    "city": "Valência",
@@ -581,6 +1777,26 @@
    "date": "2027-10-24",
    "km": 21.0975,
    "terrain": "flat"
+  },
+  {
+   "id": "edpmaratonadoporto-42_195-2711",
+   "name": "EDP Maratona do Porto",
+   "city": "Porto",
+   "cc": "PT",
+   "date": "2027-11-07",
+   "km": 42.195,
+   "terrain": "flat",
+   "org": "RunPorto"
+  },
+  {
+   "id": "edpmaratonadoporto-10-2711",
+   "name": "EDP Maratona do Porto · 10 km",
+   "city": "Porto",
+   "cc": "PT",
+   "date": "2027-11-07",
+   "km": 10,
+   "terrain": "flat",
+   "org": "RunPorto"
   },
   {
    "id": "behobia27",

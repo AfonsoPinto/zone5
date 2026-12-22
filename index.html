@@ -481,15 +481,15 @@ const RACES=[
  {id:'descobrimentos26',name:'Meia Maratona dos Descobrimentos',city:'Lisboa',cc:'PT',date:'2026-11-29',km:21.0975,terrain:'flat'},
  {id:'sevillamedia26',name:'Medio Maratón de Sevilla',city:'Sevilha',cc:'ES',date:'2026-11-29',km:21.0975,terrain:'flat'},
  {id:'valencia26',name:'Maratón Valencia',city:'Valência',cc:'ES',date:'2026-12-06',km:42.195,terrain:'flat'},
- {id:'saosilvestrelx26',name:'São Silvestre de Lisboa',city:'Lisboa',cc:'PT',date:'2026-12-26',km:10,terrain:'rolling'},
+ {id:'saosilvestrelx26',name:'São Silvestre de Lisboa',city:'Lisboa',cc:'PT',date:'2026-12-26',km:10,terrain:'rolling',org:'Lidl'},
  {id:'vallecana26',name:'San Silvestre Vallecana',city:'Madrid',cc:'ES',date:'2026-12-31',km:10,terrain:'rolling'},
  {id:'sevilla27',name:'Maratón de Sevilla',city:'Sevilha',cc:'ES',date:'2027-02-21',km:42.195,terrain:'flat'},
  {id:'meialx27',name:'EDP Meia Maratona de Lisboa',city:'Lisboa',cc:'PT',date:'2027-03-07',km:21.0975,terrain:'flat'},
  {id:'10klx27',name:'Vodafone 10K Lisboa',city:'Lisboa',cc:'PT',date:'2027-03-07',km:10,terrain:'flat'},
  {id:'barcelona27',name:'Zurich Marató Barcelona',city:'Barcelona',cc:'ES',date:'2027-03-14',km:42.195,terrain:'flat'},
  {id:'mediomadrid27',name:'Medio Maratón de Madrid',city:'Madrid',cc:'ES',date:'2027-04-04',km:21.0975,terrain:'rolling'},
- {id:'ecomarathon27',name:'Lisbon Eco Marathon',city:'Lisboa (Monsanto)',cc:'PT',date:'2027-04-11',km:42.195,terrain:'hilly'},
- {id:'ecohalf27',name:'Lisbon Eco Marathon · Meia',city:'Lisboa (Monsanto)',cc:'PT',date:'2027-04-11',km:21.0975,terrain:'hilly'},
+ {id:'ecomarathon27',name:'Lisbon Eco Marathon',city:'Lisboa (Monsanto)',cc:'PT',date:'2027-04-11',km:42.195,terrain:'hilly',tbc:true},
+ {id:'ecohalf27',name:'Lisbon Eco Marathon · Meia',city:'Lisboa (Monsanto)',cc:'PT',date:'2027-04-11',km:21.0975,terrain:'hilly',tbc:true},
  {id:'miutmarathon27',name:'MIUT Marathon',city:'Madeira',cc:'PT',date:'2027-04-24',km:40,terrain:'trail'},
  {id:'madrid27',name:'Maratón de Madrid',city:'Madrid',cc:'ES',date:'2027-04-25',km:42.195,terrain:'hilly'}
 ];
@@ -1229,13 +1229,13 @@ function raceBrowserHtml(kind,ctx,pick,sel,opts){
   base=base.filter(r=>r.date>=(opts.minDate||TODAY)&&(!opts.maxD||r.date<=opts.maxD)&&r.date!==opts.exclude);
   const chosen=sel&&sel!=='custom'?base.find(r=>r.id===sel):null;
   const card=(r,on)=>{const w=Math.floor(daysBetween(TODAY,r.date)/7),{min}=prepWeeks(r.km||0,hx),short=w<min;
-    return `<button type="button" class="race rc ${on?'on':''}" data-act="${pick}" data-v="${r.id}" data-id="${r.id}"><span class="rd"><b>${toD(r.date).getUTCDate()}</b><span>${MES[toD(r.date).getUTCMonth()]}</span></span><span class="ri"><b>${esc(r.name)}</b><span class="small muted">${flag(r.cc)} ${esc(r.city||'')}${hx&&r.end&&r.end!==r.start?' · '+fmtDate(r.start)+'–'+fmtDate(r.end):''}</span><span class="rtags">${r.km?`<span class="tag">${r.km>40?L('Maratona','Marathon'):r.km>20?L('Meia','Half'):nf(Math.round(r.km*10)/10)+' km'}</span>`:''}${r.terrain&&r.terrain!=='flat'?`<span class="tag">${tr(TERRAIN[r.terrain])}</span>`:''}<span class="tag ${short?'warn':''}">${short?'⚠ ':''}${w} ${L('sem.','wks')}${short?' · '+L('pouco tempo','short notice'):''}</span></span></span></button>`;};
+    return `<button type="button" class="race rc ${on?'on':''}" data-act="${pick}" data-v="${r.id}" data-id="${r.id}"><span class="rd"><b>${toD(r.date).getUTCDate()}</b><span>${MES[toD(r.date).getUTCMonth()]}</span></span><span class="ri"><b>${esc(r.name)}</b><span class="small muted">${flag(r.cc)} ${esc(r.city||'')}${r.org?' · '+esc(r.org):''}${hx&&r.end&&r.end!==r.start?' · '+fmtDate(r.start)+'–'+fmtDate(r.end):''}</span><span class="rtags">${r.tbc?`<span class="tag warn">${L('Data por confirmar','Date to be confirmed')}</span>`:''}${r.km?`<span class="tag">${r.km>40?L('Maratona','Marathon'):r.km>20?L('Meia','Half'):nf(Math.round(r.km*10)/10)+' km'}</span>`:''}${r.terrain&&r.terrain!=='flat'?`<span class="tag">${tr(TERRAIN[r.terrain])}</span>`:''}<span class="tag ${short?'warn':''}">${short?'⚠ ':''}${w} ${L('sem.','wks')}${short?' · '+L('pouco tempo','short notice'):''}</span></span></span></button>`;};
   if(chosen&&!S.browsing)return `<div class="races">${card(chosen,true)}</div><button class="link small" data-act="rb" data-ctx="${ctx}" data-k="browsing" data-v="1" style="align-self:flex-start">${L('Trocar de prova','Change race')}</button>`;
   const tabs=hx?[['ib',L('Portugal e Espanha','Portugal & Spain')],['eu',L('Europa','Europe')],['all',L('Mundo','World')]]:[['all',L('Todas','All')],['5','5 km'],['10','10 km'],['half',L('Meia','Half')],['full',L('Maratona','Marathon')],['trail','Trail']];
   const k=hx?'reg':'dist';
-  const f=base.filter(r=>q?slugify(r.name+' '+(r.city||'')+' '+(r.cc||'')).includes(q):hx?(S.reg==='all'||(S.reg==='eu'?r.region!=='world':r.region===S.reg)):distOk(r,S.dist));
+  const f=base.filter(r=>q?slugify(r.name+' '+(r.city||'')+' '+(r.cc||'')+' '+(r.org||'')).includes(q):hx?(S.reg==='all'||(S.reg==='eu'?r.region!=='world':r.region===S.reg)):distOk(r,S.dist));
   const lim=S.more||q?f.length:6,list=f.slice(0,lim);
-  return `<input id="rbQ" data-ctx="${ctx}" type="search" placeholder="🔍 ${hx?L('Procura a cidade','Search the city'):L('Procura pelo nome ou cidade','Search by name or city')}" value="${esc(S.q||'')}" autocomplete="off" enterkeyhint="search">
+  return `<input id="rbQ" data-ctx="${ctx}" type="search" placeholder="🔍 ${hx?L('Procura a cidade','Search the city'):L('Nome, cidade ou organizador','Name, city or organiser')}" value="${esc(S.q||'')}" autocomplete="off" enterkeyhint="search">
   ${q?'':`<div class="seg segx">${tabs.map(([v,l])=>`<button type="button" data-act="rb" data-ctx="${ctx}" data-k="${k}" data-v="${v}" aria-pressed="${S[k]===v}">${l}</button>`).join('')}</div>`}
   <div class="races">${list.map(r=>card(r,sel===r.id)).join('')||`<div class="small muted" style="padding:8px 2px">${q?L('Não encontrei nenhuma prova com esse nome.','No race found with that name.'):L('Ainda não há provas aqui.','No races here yet.')}</div>`}</div>
   ${f.length>lim?`<button class="ghost" data-act="rb" data-ctx="${ctx}" data-k="more" data-v="1">${L('Ver mais','Show more')} (${f.length-lim})</button>`:''}`;
@@ -1949,7 +1949,7 @@ function evaluate(log,w,vdot,goal,opt){
 
 <script>
 /* ===================== Configuração (preenchida no deploy) ===================== */
-const APP_VER='202612222349';
+const APP_VER='202612222352';
 const CONFIG={
   SUPABASE_URL:'https://trnsidilnktcoeppnwhe.supabase.co',
   SUPABASE_ANON_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRybnNpZGlsbmt0Y29lcHBud2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzMzUxMDAsImV4cCI6MjEwOTkxMTEwMH0.cC964oQarxpfL_M-tW-F92UYV4dbbY9m9YMZTnn0GQk',
