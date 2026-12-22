@@ -1925,7 +1925,7 @@ function evaluate(log,w,vdot,goal,opt){
 
 <script>
 /* ===================== Configuração (preenchida no deploy) ===================== */
-const APP_VER='202612030105';
+const APP_VER='202612222337';
 const CONFIG={
   SUPABASE_URL:'https://trnsidilnktcoeppnwhe.supabase.co',
   SUPABASE_ANON_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRybnNpZGlsbmt0Y29lcHBud2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzMzUxMDAsImV4cCI6MjEwOTkxMTEwMH0.cC964oQarxpfL_M-tW-F92UYV4dbbY9m9YMZTnn0GQk',
@@ -3086,7 +3086,7 @@ function perfilHtml(){
     ${b.age||wNow||b.sex?`<div class="kv"><div><b>${sexT?esc(sexT.split(' ')[0]):'–'}</b><span>${L('sexo','sex')}</span></div><div><b>${b.age||'–'}</b><span>${L('anos','years')}</span></div><div><b>${b.h||'–'}</b><span>cm</span></div><div><b>${wNow?nf(wNow):'–'}</b><span>kg</span></div></div>`:`<div class="small muted">${L('Acrescenta idade, altura e peso para eu afinar melhor os treinos (por exemplo, menos impacto quando faz sentido).','Add your age, height and weight so I can fine-tune your training (e.g. less impact when it makes sense).')}</div>`}
     <div class="tiny muted">${L('Só usado para ajustar o plano. Ninguém mais vê.','Only used to tailor your plan. Nobody else sees it.')}</div></section>
   ${showRun?`<section class="card"><div class="row between"><h3>${L('Forma atual','Current fitness')}</h3><span class="small muted">${L('índice','index')} <b class="num">${nf(st.vdot.toFixed(1))}</b></span></div><div class="kv kv2">${preds}</div><div class="tiny muted">${L('Tempos que conseguirias hoje, com o treino específico para cada distância.','Times you could run today, with specific training for each distance.')}</div></section>`:''}
-  ${mode==='cloud'?`<section class="card"><h3>${L('Comunidade','Community')}</h3><label class="switch"><input type="checkbox" data-act="${st.feedOff?'feed-on':'feed-off'}" ${st.feedOff?'':'checked'}> ${L('Mostrar os meus treinos no feed','Show my workouts in the feed')}</label>${st.feedOff?'':`<label class="switch"><input type="checkbox" data-act="feed-map" ${st.feedMap===false?'':'checked'}> ${L('Mostrar o mapa do percurso','Show the route map')}</label>`}<div class="tiny muted">${L('Toda a gente na Zone5 vê os teus treinos (distância, tempo, ritmo) e as fotografias que marcares como públicas. O teu nome e a fotografia de perfil também aparecem.','Everyone on Zone5 sees your workouts (distance, time, pace) and photos you mark as public. Your name and profile photo show too.')} ${L('No mapa, os primeiros e os últimos 300 m ficam escondidos, para não se ver onde começas e acabas.','On the map, the first and last 300 m are hidden so nobody sees where you start and finish.')}</div></section>`:''}
+  ${mode==='cloud'?`<section class="card"><h3>${L('Comunidade','Community')}</h3><label class="switch"><input type="checkbox" data-act="${st.feedOff?'feed-on':'feed-off'}" ${st.feedOff?'':'checked'}> ${L('Mostrar os meus treinos no feed','Show my workouts in the feed')}</label>${st.feedOff?'':`<label class="switch"><input type="checkbox" data-act="feed-map" ${st.feedMap===false?'':'checked'}> ${L('Mostrar o mapa do percurso','Show the route map')}</label>`}<div class="tiny muted">${L('Toda a gente na Zone5 vê os teus treinos (distância, tempo, ritmo) e as fotografias que marcares como públicas. O teu nome e a fotografia de perfil também aparecem.','Everyone on Zone5 sees your workouts (distance, time, pace) and photos you mark as public. Your name and profile photo show too.')} ${L('No mapa, os primeiros e os últimos 300 m ficam escondidos, para não se ver onde começas e acabas.','On the map, the first and last 300 m are hidden so nobody sees where you start and finish.')} ${L('As corridas importadas do Strava não aparecem no feed: só tu as vês.','Runs imported from Strava don’t appear in the feed: only you see them.')}</div></section>`:''}
   ${gameHtml(false)}
   ${badgesHtml()}
   ${showRun?`<section class="card"><div class="row between"><h3>${L('Sapatilhas','Shoes')}</h3><button class="mini" style="flex:none" data-act="me-shoes">${ico('gear')}${L('Gerir','Manage')}</button></div>${shoes.length?shoes.map(x=>`<div class="row between"><span>👟 ${esc(x.name)}</span><span class="small muted num">${nf(Math.round(typeof shoeKm==='function'?shoeKm(x):0))} km</span></div>`).join(''):`<div class="small muted">${L('Ainda sem sapatilhas registadas.','No shoes added yet.')}</div>`}</section>`:''}
@@ -4200,13 +4200,17 @@ function routeShare(rt){
   const k=Math.max(1,Math.ceil(keep.length/80));
   return keep.filter((q,i)=>i%k===0||i===keep.length-1).map(q=>[Math.round(q[0]*1e5)/1e5,Math.round(q[1]*1e5)/1e5]);
 }
+// o Strava só deixa mostrar os dados de cada atleta ao próprio: essas corridas não vão para o feed
+const fromStrava=l=>l.source==='strava'||!!l.stravaId;
 async function syncFeed(){
   if(mode!=='cloud'||feedOff||feedBusy||!st?.logs)return;feedBusy=true;
   try{
+    const out=st.logs.filter(l=>l.aid&&fromStrava(l));
+    if(out.length){(st.feedDel=st.feedDel||[]).push(...out.map(l=>l.aid));out.forEach(l=>{delete l.aid;delete l.aidK;});persist();}
     const since=addDays(TODAY,-21),rows=[];
-    if(!st.feedOff)for(const l of st.logs){if(l.date<since||(!l.wid&&!(l.dist>0)))continue;if(!l.aid){l.aid=uuid();}const r=actRow(l);const k=JSON.stringify([r.date,r.title,r.line,r.pr,r.photo||null,r.route?r.route.length+':'+r.route[0]:null]);if(l.aidK===k)continue;rows.push([l,r,k]);}
+    if(!st.feedOff)for(const l of st.logs){if(l.date<since||fromStrava(l)||(!l.wid&&!(l.dist>0)))continue;if(!l.aid){l.aid=uuid();}const r=actRow(l);const k=JSON.stringify([r.date,r.title,r.line,r.pr,r.photo||null,r.route?r.route.length+':'+r.route[0]:null]);if(l.aidK===k)continue;rows.push([l,r,k]);}
     if(rows.length){let {error}=await sb.from('activities').upsert(rows.map(x=>x[1]));if(error&&!noFeedRoute&&/route/i.test(error.message||'')){noFeedRoute=true;rows.forEach(x=>delete x[1].route);({error}=await sb.from('activities').upsert(rows.map(x=>x[1])));}if(error&&!noFeedPhoto&&/photo/i.test(error.message||'')){noFeedPhoto=true;rows.forEach(x=>delete x[1].photo);({error}=await sb.from('activities').upsert(rows.map(x=>x[1])));}if(error){if(/relation|does not exist|schema cache/i.test(error.message||''))feedOff=true;}else rows.forEach(([l,,k])=>l.aidK=k);}
-    const gone=(st.feedDel||[]);if(gone.length){await sb.from('activities').delete().in('id',gone);st.feedDel=[];}
+    const gone=(st.feedDel||[]);if(gone.length){const {error}=await sb.from('activities').delete().in('id',gone);if(!error){st.feedDel=(st.feedDel||[]).filter(x=>!gone.includes(x));persist();}}
   }catch(e){}feedBusy=false;
 }
 async function loadFeed(more){
