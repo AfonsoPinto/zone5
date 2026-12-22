@@ -481,7 +481,7 @@ const RACES=[
  {id:'descobrimentos26',name:'Meia Maratona dos Descobrimentos',city:'Lisboa',cc:'PT',date:'2026-11-29',km:21.0975,terrain:'flat'},
  {id:'sevillamedia26',name:'Medio Maratón de Sevilla',city:'Sevilha',cc:'ES',date:'2026-11-29',km:21.0975,terrain:'flat'},
  {id:'valencia26',name:'Maratón Valencia',city:'Valência',cc:'ES',date:'2026-12-06',km:42.195,terrain:'flat'},
- {id:'saosilvestrelx26',name:'São Silvestre de Lisboa',city:'Lisboa',cc:'PT',date:'2026-12-27',km:10,terrain:'rolling',tbc:true},
+ {id:'saosilvestrelx26',name:'São Silvestre de Lisboa',city:'Lisboa',cc:'PT',date:'2026-12-26',km:10,terrain:'rolling'},
  {id:'vallecana26',name:'San Silvestre Vallecana',city:'Madrid',cc:'ES',date:'2026-12-31',km:10,terrain:'rolling'},
  {id:'sevilla27',name:'Maratón de Sevilla',city:'Sevilha',cc:'ES',date:'2027-02-21',km:42.195,terrain:'flat'},
  {id:'meialx27',name:'EDP Meia Maratona de Lisboa',city:'Lisboa',cc:'PT',date:'2027-03-07',km:21.0975,terrain:'flat'},
@@ -494,7 +494,7 @@ const RACES=[
  {id:'madrid27',name:'Maratón de Madrid',city:'Madrid',cc:'ES',date:'2027-04-25',km:42.195,terrain:'hilly'}
 ];
 let EXTRA_RACES=[];
-const allRaces=()=>{const base=RACES.concat(JSON_RACES.filter(x=>!RACES.some(r=>r.id===x.id)));const seen=new Set(base.map(r=>r.name.toLowerCase()+r.date));return base.concat(EXTRA_RACES.filter(r=>!seen.has(r.name.toLowerCase()+r.date))).sort((a,b)=>a.date<b.date?-1:1);};
+const allRaces=()=>{const base=RACES.map(r=>({...r,...(JSON_RACES.find(x=>x.id===r.id)||{})})).concat(JSON_RACES.filter(x=>!RACES.some(r=>r.id===x.id)));const seen=new Set(base.map(r=>r.name.toLowerCase()+r.date));return base.concat(EXTRA_RACES.filter(r=>!seen.has(r.name.toLowerCase()+r.date))).sort((a,b)=>a.date<b.date?-1:1);};
 const raceById=id=>allRaces().find(r=>r.id===id);
 function pickSpread(D,L,n){const cd=(a,b)=>{const d=Math.abs(a-b)%7;return Math.min(d,7-d);};const pick=[L];while(pick.length<n){let best=null,bd=-1;for(const d of D){if(pick.includes(d))continue;const m=Math.min(...pick.map(x=>cd(x,d)));if(m>bd){bd=m;best=d;}}if(best===null)break;pick.push(best);}return pick.sort((a,b)=>a-b);}
 /* dias escolhidos → [dia, tipo]; o duro principal 2+ dias depois do longo, o segundo longe do primeiro e nunca na véspera do longo */
@@ -942,6 +942,29 @@ function applyExtraRaces(){
 }
 function unapplyRace(rid){
   for(const wk of st.plan.weeks){const back=wk.workouts.filter(w=>w.extraRace===rid&&!logFor(w)).flatMap(w=>w.replaced||[]);wk.workouts=wk.workouts.filter(w=>w.extraRace!==rid||logFor(w)).concat(back).sort((a,b)=>a.date<b.date?-1:1);for(const w of wk.workouts)if(w.softBy===rid&&w.orig&&!logFor(w)){Object.assign(w,w.orig);delete w.orig;delete w.softBy;}}}
+// datas que a nossa lista tinha erradas: corrige as provas já guardadas e reajusta os dias à volta
+const RACE_FIX=[{id:'saosilvestrelx26',name:'São Silvestre de Lisboa',from:'2026-12-27',to:'2026-12-26'}];
+function fixRaceDates(){
+  if(!st?.profile||!st.plan?.weeks)return false;let ch=false;const p=st.profile;
+  for(const f of RACE_FIX){
+    const is=(id,name,date)=>date===f.from&&(id===f.id||name===f.name);
+    const moveW=w=>{if(!w||logFor(w))return;const src=st.plan.weeks.find(k=>k.workouts.includes(w)),dst=weekOf(f.to)||src;
+      dst.workouts=dst.workouts.filter(x=>x===w||x.date!==f.to||logFor(x)||x.race);
+      if(dst!==src){src.workouts=src.workouts.filter(x=>x!==w);dst.workouts.push(w);}
+      w.date=f.to;dst.workouts.sort((a,b)=>a.date<b.date?-1:1);};
+    let hit=false;
+    for(const r of st.extraRaces||[])if(is(r.id,r.name,r.date)){
+      const w=allW().find(x=>x.extraRace===r.id);
+      if(f.to>=TODAY&&!(w&&logFor(w))){unapplyRace(r.id);r.date=f.to;applyExtraRaces();}else{r.date=f.to;moveW(w);}
+      delete r.ai;hit=true;}
+    if(is(p.raceId,p.raceName,p.raceDate)){
+      const w=allW().find(x=>x.race&&!x.extraRace&&x.date===f.from);p.raceDate=f.to;moveW(w);
+      if(f.to>=TODAY)for(const x of allW())if(x.date===addDays(f.to,-1))softenW(x,f.id);
+      delete st.mainAi;hit=true;}
+    if(hit){ch=true;addNote(L(`Corrigimos a data da ${f.name}: é a ${fmtDate(f.to)}, não a ${fmtDate(f.from)}. O plano já está ajustado.`,`We corrected the date of ${f.name}: it’s ${fmtDate(f.to)}, not ${fmtDate(f.from)}. Your plan is updated.`),'info');}
+  }
+  if(ch)persist();return ch;
+}
 function setRacePrio(rid,pr){const r=(st.extraRaces||[]).find(x=>x.id===rid);if(!r||r.prio===pr)return;unapplyRace(rid);r.prio=pr;delete r.ai;applyExtraRaces();persist();render();openRaceSheet(rid);toast(L('Plano ajustado','Plan adjusted'));}
 function promoteRace(rid){const r=(st.extraRaces||[]).find(x=>x.id===rid);if(!r)return;closeSheet();
   ob=obDefaults();if(r.hx){ob.goalType='hyrox';ob.hxId=HX_RACES.some(h=>h.id===r.id)?r.id:null;ob.hxName=r.name;ob.hxDate=r.date;}else{ob.goalType='race';if(allRaces().some(x=>x.id===r.id))ob.raceId=r.id;else{ob.raceId='custom';ob.customName=r.name;ob.customDate=r.date;ob.customKm=r.km;}}
@@ -1926,7 +1949,7 @@ function evaluate(log,w,vdot,goal,opt){
 
 <script>
 /* ===================== Configuração (preenchida no deploy) ===================== */
-const APP_VER='202612222346';
+const APP_VER='202612222349';
 const CONFIG={
   SUPABASE_URL:'https://trnsidilnktcoeppnwhe.supabase.co',
   SUPABASE_ANON_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRybnNpZGlsbmt0Y29lcHBud2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzMzUxMDAsImV4cCI6MjEwOTkxMTEwMH0.cC964oQarxpfL_M-tW-F92UYV4dbbY9m9YMZTnn0GQk',
@@ -2785,7 +2808,7 @@ function applyRecovery(){
 
 /* ---------- Ecrãs ---------- */
 let tab=(location.hash||'#hoje').slice(1);
-function render(){
+function render(){try{fixRaceDates();}catch(e){}
   TODAY=localToday();
   const app=$('#app');
   if(!mode){$('#tabs').hidden=true;app.innerHTML=authHtml();return;}
