@@ -10,7 +10,7 @@
 //   subscribe   (tu, uma vez)      → regista o webhook: abre ?action=subscribe&key=STRAVA_VERIFY_TOKEN
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
-const API = "https://www.strava.com/api/v3"; // a partir de 1 jun 2027: https://www.api-v3.strava.com
+const API = "https://www.strava.com/api/v3"; // vai mudar para https://v3.api.strava.com no início de 2027; NÃO mudar antes de o Strava anunciar a data (email de dez 2026)
 const OAUTH = "https://www.strava.com/oauth";
 const RUN_TYPES = ["Run", "TrailRun", "VirtualRun"];
 const env = (k: string) => Deno.env.get(k) ?? "";

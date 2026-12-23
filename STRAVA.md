@@ -38,3 +38,5 @@ Pôr o Client ID em `CONFIG.STRAVA_CLIENT_ID` no `index.html`.
 Ligado. Client ID 302247. A função está publicada com o endereço `dynamic-responder` (segredo `STRAVA_FUNCTION_URL` aponta para ele; `CONFIG.STRAVA_FN='dynamic-responder'`).
 
 - Webhook registado (subscription id 392880) em 2026-11-30.
+
+- Endereço da API: o Strava vai mudar para https://v3.api.strava.com (não api-v3.strava.com). Já não é a 4 jan 2027; data por anunciar. Até lá manter https://www.strava.com/api/v3. Quando anunciarem: mudar a constante API em supabase/functions/strava/index.ts e voltar a publicar a função dynamic-responder.
